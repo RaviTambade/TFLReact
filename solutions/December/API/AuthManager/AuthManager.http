@@ -1,0 +1,6 @@
+@AuthManager_HostAddress = http://localhost:5007
+
+GET {{AuthManager_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
