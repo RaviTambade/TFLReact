@@ -3,6 +3,7 @@ import Login from './Components/Login';
 import Register from './Components/Register';
 import Counter from './Components/Counter';
 import Products from './Components/Products';
+import ProductsAPI from './Components/ProductsAPI';
 
 
 function AppRoutes() {
@@ -13,6 +14,7 @@ function AppRoutes() {
       <Route path="/register" element={<Register />} />
       <Route path="/counter" element={<Counter />} />
       <Route path="/list" element={<Products />} />
+      <Route path="/products" element={<ProductsAPI/>}/>
     </Routes>
   );
 }

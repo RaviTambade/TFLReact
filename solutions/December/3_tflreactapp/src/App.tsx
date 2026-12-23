@@ -9,7 +9,7 @@ function App() {
   return (
     <BrowserRouter>
       <nav aria-label="Main navigation">
-        <Link to="/login">Login</Link>{' | '} <Link to="/register">Register</Link>{' | '}<Link to="/counter">Coutner</Link>{' | '}<Link to="/list">Products</Link>
+        <Link to="/login">Login</Link>{' | '} <Link to="/register">Register</Link>{' | '}<Link to="/counter">Coutner</Link>{' | '}<Link to="/list">Products</Link>{' | '}<Link to="/products">ProductsAPI</Link>
       </nav>
 
       <AppRoutes />

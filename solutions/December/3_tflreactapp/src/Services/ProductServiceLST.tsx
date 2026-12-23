@@ -6,16 +6,17 @@ type StoredProduct = Product & { id: number };
 
 class ProductServiceLocalStorage {
 
-  
-    
+  //CRUD Operations
+
   init(): void {
+    
     if (this.getProducts().length > 0) return;
 
     const products: StoredProduct[] = [
-      { id: 1, name: "Rose", quantity: 10, price: 2.5 },
-      { id: 2, name: "Tulip", quantity: 15, price: 1.75 },
-      { id: 3, name: "Lily", quantity: 8, price: 3 },
-      { id: 4, name: "Daisy", quantity: 20, price: 1.25 },
+      { id: 1, name: "Jasmine", quantity: 10, price: 2.5 },
+      { id: 2, name: "Orchid", quantity: 15, price: 1.75 },
+      { id: 3, name: "Lotus", quantity: 8, price: 3 },
+      { id: 4, name: "Lily", quantity: 20, price: 1.25 },
     ];
 
     this.saveProducts(products);
@@ -32,6 +33,7 @@ class ProductServiceLocalStorage {
 
   insertProduct(product: Product): StoredProduct {
     const products = this.getProducts();
+    
     const id = products.reduce((maxId, item) => Math.max(maxId, item.id), 0) + 1;
     const newProduct = { ...product, id };
 
