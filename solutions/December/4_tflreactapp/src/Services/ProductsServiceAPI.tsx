@@ -5,7 +5,9 @@ type ApiProduct = Product & { id: number };
 const API_BASE_URL = "http://localhost:5124/products";
 
 class ProductsServiceAPI {
+
   async getAllProducts(): Promise<ApiProduct[]> {
+
     const response = await fetch(API_BASE_URL);
     if (!response.ok) {
       throw new Error(`Failed to fetch products: ${response.status}`);
@@ -22,6 +24,7 @@ class ProductsServiceAPI {
   }
 
   async createProduct(product: Product): Promise<ApiProduct> {
+
     const response = await fetch(API_BASE_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -34,6 +37,7 @@ class ProductsServiceAPI {
   }
 
   async updateProduct(id: number, product: Product): Promise<ApiProduct> {
+
     const response = await fetch(`${API_BASE_URL}/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -42,6 +46,7 @@ class ProductsServiceAPI {
     if (!response.ok) {
       throw new Error(`Failed to update product ${id}: ${response.status}`);
     }
+    
     return response.json() as Promise<ApiProduct>;
   }
 
