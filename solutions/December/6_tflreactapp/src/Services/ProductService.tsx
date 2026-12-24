@@ -13,11 +13,13 @@ class ProductsService {
         price: 55000
     };
 
-    fetch("http://localhost:5124/products", {
+    let payload= {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(product)
-    })
+    };
+
+    fetch("http://localhost:5124/products",payload)
     .then(response => response.json())
     .then(data => console.log("Product Added:", data))
     .catch(error => console.error(error));
@@ -25,12 +27,11 @@ class ProductsService {
     }
 
     updateProduct():boolean{
-        
         return false;
     }
+
     deleteProduct():any{
         return false;
-
     }
 }
 

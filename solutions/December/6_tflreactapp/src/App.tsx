@@ -1,15 +1,19 @@
-import { useEffect, useState } from 'react';
-import ProductList from './Components/Catalog/ProductsList';
+import { useState } from 'react';
+import { BrowserRouter, Link } from 'react-router-dom';
+import './App.css'
+import AppRoutes from './AppRoutes';
 
-import './App.css';
+
 function App() {
-   
-   return (
-    <>
-    <div>
-       <ProductList/>
-    </div>
-    </>
+
+  return (
+    <BrowserRouter>
+      <nav aria-label="Main navigation">
+        <Link to="/login">Login</Link>{' | '} <Link to="/register">Register</Link>{' | '}<Link to="/counter">Coutner</Link>{' | '}<Link to="/list">Products</Link>{' | '}<Link to="/products">ProductsAPI</Link>
+      </nav>
+
+      <AppRoutes />
+    </BrowserRouter>
   )
 }
 
