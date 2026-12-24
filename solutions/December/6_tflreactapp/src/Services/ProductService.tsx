@@ -8,6 +8,7 @@ class ProductsService {
     }
 
     insertProduct():boolean{
+        
         const product = {
         name: "Laptop",
         price: 55000

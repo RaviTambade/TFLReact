@@ -33,9 +33,12 @@ import ProductsService from "../../Services/ProductService";
 //calling rest api outside of component with the help of  ProductService
 
 function ProductList() {
+  
+  //State
   const [products, setProducts]=useState([]);
+  
+  
   //fetch rest api data
-
   useEffect(()=>{
       ProductsService.getAllProducts().then(data=>{
       setProducts(data);

@@ -14,10 +14,13 @@ function Login() {
     const handleLogin = (event) => {
 
     event.preventDefault();
+
+
     const credential = {
         username: username,
         password: password
     };
+
 
     AuthService.authenticate(credential).then((isAuthenticated: boolean) => {
 

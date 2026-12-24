@@ -13,6 +13,7 @@ namespace SecureWebApp.Controllers
     {
         private IUserService _userService;
 
+        //Dependency Injection (Constructor DI)
         public AuthController(IUserService userService)
         {
             _userService = userService;

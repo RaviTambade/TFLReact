@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SecureMembershipWebApp")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+37eda55438f8f9e61b4dc9c77b91ed2d652f338c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6ce6f5c223d436b39c7d107b08550770fbbda4a7")]
 [assembly: System.Reflection.AssemblyProductAttribute("SecureMembershipWebApp")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SecureMembershipWebApp")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
