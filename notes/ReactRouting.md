@@ -1,658 +1,433 @@
+# **Transflower Learning – TAP Session Notes**
 
-## 🌱 “Your React App is a Smart Building”
+## **React Router: Navigation, Dynamic Routes, Nested Routes and Route Guards**
 
-Imagine you are constructing a **smart office building**.
+**By Ravi Tambade – Chief Mentor, Transflower Learning**
 
-* The building is **one structure** (your React app).
-* Inside it, there are **many rooms**:
+**Today's central idea:** A React application is like a smart building. It has multiple rooms, corridors, and restricted areas. React Router manages how users move between those rooms without leaving the building.
 
-  * Home room
-  * About room
-  * Contact room
-  * Dashboard room (restricted)
-* The user **does not leave the building** to go to another room.
-* They just **walk through corridors**.
+## **1. Your React App is a Smart Building**
 
-👉 **React Router is the building’s navigation system**
-It decides **which room to show** based on the **address on the door (URL)**.
+Imagine constructing a smart office building.
 
+The building has one structure, but inside it are many rooms:
 
+- Home
+- About
+- Contact
+- Dashboard
+- Reports
+- Settings
 
-## 🚦 Why Routing is Needed in React?
+A user moves between rooms without leaving the building.
+
+**Smart Building – React Application**
+
+**React Application**
+
+One Single Page Application (SPA)
+
+**Home**
+
+**About**
+
+**Contact**
+
+**Dashboard**
+
+Restricted area
+
+React Router manages navigation between these components.
+
+**Mentor's explanation:**
+
+React Router is the building's navigation system. It checks the URL (the address on the door) and decides which component should be displayed.
+
+## **2. Why do we need routing?**
 
 In traditional websites:
 
-* Clicking a link → server sends a new HTML page → full reload ❌
-
-In React (SPA – Single Page Application):
-
-* Only **one HTML page**
-* JavaScript decides **what to show**
-* URL changes, but page **does not reload** ✅
-
-👉 React Router connects **URL changes** with **components**.
-
-
-
-## 🧠 Core Characters in the Story
-
-Think of React Router as a **Traffic Control System**.
-
-### 1️⃣ `BrowserRouter` – *The City Mayor*
-
-* Governs the entire navigation system
-* Uses browser history (back, forward buttons)
-
-```jsx
-<BrowserRouter>
-  <App />
-</BrowserRouter>
-```
-
-📌 Without this, routing **does not exist**.
-
-
-### 2️⃣ `Routes` – *The Control Room*
-
-* Keeps a **map of all roads**
-* Decides which route matches the URL
-
-```jsx
-<Routes>
-  ...
-</Routes>
-```
-
-
-### 3️⃣ `Route` – *Road + Destination*
-
-Each route says:
-
-> “If the URL looks like this → show this component”
-
-```jsx
-<Route path="/about" element={<About />} />
-```
-
-📌 URL = `/about`
-📌 Component = `About`
-
-
-### 4️⃣ `Link` – *Smart Elevator Button*
-
-* Changes URL **without reloading**
-* Smooth navigation
-
-```jsx
-<Link to="/contact">Contact</Link>
-```
-
-🚫 Do NOT use `<a href="">` inside React apps
-(It reloads the building 😄)
-
-
-## 🏗️ Basic Routing – Mentor Explanation
-
-```jsx
-<Router>
-  <nav>
-    <Link to="/">Home</Link>
-    <Link to="/about">About</Link>
-  </nav>
-
-  <Routes>
-    <Route path="/" element={<Home />} />
-    <Route path="/about" element={<About />} />
-  </Routes>
-</Router>
-```
-
-### What’s happening behind the scenes?
-
-1. User clicks **About**
-2. URL changes to `/about`
-3. `Routes` scans all `Route`
-4. Match found → `<About />` rendered
-5. Page stays the same, UI changes ✨
-
-
-
-## 🔄 Dynamic Routing – “Same Room, Different People”
-
-Imagine:
-
-* `/profile/ravi`
-* `/profile/shilpa`
-* `/profile/pratik`
-
-Same **Profile Room**, different **person inside**.
-
-```jsx
-<Route path="/profile/:username" element={<Profile />} />
-```
-
-Inside component:
-
-```jsx
-const { username } = useParams();
-```
-
-🧠 Mentor Insight:
-
-> URL becomes **data**, not just navigation.
-
-
-## 🪜 Nested Routes – “Rooms Inside Rooms”
-
-Think:
-
-* Dashboard
-
-  * Reports
-  * Settings
-
-```jsx
-<Route path="/dashboard" element={<Dashboard />}>
-  <Route path="reports" element={<Reports />} />
-</Route>
-```
-
-📌 `/dashboard/reports`
-
-Mentor tip:
-
-> Layout stays same, content changes inside it.
-
-## 🔐 Route Guards – “Security at the Door”
-
-Now comes **real-world engineering**.
-
-Some rooms should not be accessible unless:
-
-* User is logged in
-* User has a role (Admin, Mentor)
-
-👉 This is **Route Guarding**
-
-
-### 🧍 Security Guard Component (ProtectedRoute)
-
-```jsx
-const ProtectedRoute = ({ element, isAuthenticated }) => {
-  return isAuthenticated ? element : <Navigate to="/login" />;
-};
-```
-
-🧠 Story:
-
-* Guard checks your ID
-* If valid → lets you in
-* Else → sends you to Login counter
-
-
-### 🧩 Using the Guard
-
-```jsx
-<Route
-  path="/dashboard"
-  element={
-    <ProtectedRoute
-      element={<Dashboard />}
-      isAuthenticated={isAuthenticated}
-    />
-  }
-/>
-```
-
-
-## 🧠 Authentication Context – “Central Identity System”
-
-In real apps:
-
-* Authentication is **global**
-* Shared across all components
-
-That’s why we use **Context**
-
-```jsx
-<AuthContext.Provider value={{ isAuthenticated }}>
-```
-
-Mentor analogy:
-
-> One **identity card system**, used by all security guards.
-
-
-## 🧠 Final Mentor Takeaway
-
-| Concept       | Real-World Meaning      |
-| ------------- | ----------------------- |
-| BrowserRouter | City governance         |
-| Routes        | Traffic control room    |
-| Route         | Road + destination      |
-| Link          | Smart elevator          |
-| Params        | Dynamic identity        |
-| Nested routes | Rooms inside rooms      |
-| Route guard   | Security gate           |
-| Auth context  | Central identity system |
-
-
-
-## 🌱 Mentor Advice to Students
-
-> Routing is not about navigation alone.
-> It’s about **architecture**, **security**, and **user experience**.
-
-Once you understand routing well:
-
-* Dashboards become easy
-* Role-based apps become natural
-* Micro-frontends make sense
-
-## React routing
-
-React routing is a way to handle navigation in a React application. When you build a React app, you often have multiple views or pages that users can navigate between. React Router is a popular library for managing this navigation.
-
-Here’s a simple breakdown of how React routing works:
-
-1. **Installation**:
-   First, you need to install React Router. You can do this via npm or yarn:
-   ```bash
-   npm install react-router-dom
-   # or
-   yarn add react-router-dom
-   ```
-
-2. **Setting Up**:
-   Import the necessary components from `react-router-dom` into your app. The most commonly used components are:
-   - `BrowserRouter`: A router that uses HTML5 history API to keep your UI in sync with the URL.
-   - `Routes`: A component that manages a collection of `Route` elements.
-   - `Route`: Defines a path and the component that should be rendered when the path matches.
-   - `Link`: A component used to navigate between routes.
-
-   Here's a basic example of setting up routing:
-
-   ```jsx
-   import React from 'react';
-   import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-
-   // Define your components for different routes
-   const Home = () => <h2>Home</h2>;
-   const About = () => <h2>About</h2>;
-   const Contact = () => <h2>Contact</h2>;
-
-   function App() {
-     return (
-       <Router>
-         <nav>
-           <ul>
-             <li>
-               <Link to="/">Home</Link>
-             </li>
-             <li>
-               <Link to="/about">About</Link>
-             </li>
-             <li>
-               <Link to="/contact">Contact</Link>
-             </li>
-           </ul>
-         </nav>
-
-         <Routes>
-           <Route path="/" element={<Home />} />
-           <Route path="/about" element={<About />} />
-           <Route path="/contact" element={<Contact />} />
-         </Routes>
-       </Router>
-     );
-   }
-
-   export default App;
-   ```
-
-3. **How It Works**:
-   - **BrowserRouter** wraps your entire application to enable routing.
-   - **Routes** holds a collection of **Route** elements.
-   - **Route** matches the URL and renders the appropriate component based on the `path` prop.
-   - **Link** components create links that update the URL without causing a full page reload, which provides a smoother user experience.
-
-
-
-   Implementing basic routing in a React application involves using the `react-router-dom` library. Here's a step-by-step guide to get you started:
-
-### 1. Install `react-router-dom`
-
-First, you need to install the `react-router-dom` package if you haven't already. Open your terminal and run:
+1. User clicks a link.
+2. Browser requests a new HTML page.
+3. Server sends the HTML.
+4. Browser reloads the page.
+
+In a React Single Page Application:
+
+1. The application loads one HTML document.
+2. React manages the user interface.
+3. React Router responds to URL changes.
+4. The matching component is rendered without a full page reload.
+
+| Traditional website              | React SPA                          |
+| -------------------------------- | ---------------------------------- |
+| Multiple page requests           | One application shell              |
+| Full page reload                 | Client-side navigation             |
+| Server commonly selects the page | React Router selects the component |
+
+## **3. Core characters of React Router**
+
+Install the library:
 
 ```bash
 npm install react-router-dom
 ```
 
-or if you’re using Yarn:
+| Component       | Building analogy      | Responsibility                  |
+| --------------- | --------------------- | ------------------------------- |
+| `BrowserRouter` | City Mayor            | Enables browser-based routing   |
+| `Routes`        | Control Room          | Matches the current URL         |
+| `Route`         | Road and destination  | Connects a path to a component  |
+| `Link`          | Smart elevator button | Navigates without a full reload |
+| `useParams`     | Visitor information   | Reads dynamic URL parameters    |
+| `Outlet`        | Room inside a room    | Displays nested route content   |
+| `Navigate`      | Redirection system    | Redirects to another route      |
 
-```bash
-yarn add react-router-dom
+### **BrowserRouter**
+
+Wrap the application with `BrowserRouter`.
+
+```typescript
+import { BrowserRouter } from "react-router-dom";
+import ReactDOM from "react-dom/client";
+import App from "./App";
+
+ReactDOM.createRoot(document.getElementById("root")!).render(
+  <BrowserRouter>
+    <App />
+  </BrowserRouter>
+);
 ```
 
-### 2. Set Up Your React Application
+### **Routes and Route**
 
-Ensure your React application is set up. If you’re starting from scratch, you can create a new app using:
+```typescript
+import { Routes, Route, Link } from "react-router-dom";
 
-```bash
-npx create-react-app my-app
-cd my-app
-```
+function Home() {
+  return <h2>Home Page</h2>;
+}
 
-### 3. Configure Routing in Your App
+function About() {
+  return <h2>About Page</h2>;
+}
 
-1. **Import Required Components:**
-   You’ll need to import several components from `react-router-dom` to set up routing. Typically, you'll use `BrowserRouter`, `Route`, `Routes`, and `Link`.
-
-   ```jsx
-   import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
-   ```
-
-2. **Create Your Components:**
-   Define the components you want to route between. For example, create `Home`, `About`, and `Contact` components.
-
-   ```jsx
-   // Home.js
-   function Home() {
-     return <h2>Home Page</h2>;
-   }
-   export default Home;
-
-   // About.js
-   function About() {
-     return <h2>About Page</h2>;
-   }
-   export default About;
-
-   // Contact.js
-   function Contact() {
-     return <h2>Contact Page</h2>;
-   }
-   export default Contact;
-   ```
-
-3. **Set Up Routing in Your App Component:**
-   Modify your main `App.js` (or `App.jsx`) file to use `BrowserRouter`, `Routes`, and `Route` to configure the routing.
-
-   ```jsx
-   import React from 'react';
-   import { BrowserRouter as Router, Route, Routes, Link } from 'react-router-dom';
-   import Home from './Home';
-   import About from './About';
-   import Contact from './Contact';
-
-   function App() {
-     return (
-       <Router>
-         <div>
-           <nav>
-             <ul>
-               <li>
-                 <Link to="/">Home</Link>
-               </li>
-               <li>
-                 <Link to="/about">About</Link>
-               </li>
-               <li>
-                 <Link to="/contact">Contact</Link>
-               </li>
-             </ul>
-           </nav>
-
-           <Routes>
-             <Route path="/" element={<Home />} />
-             <Route path="/about" element={<About />} />
-             <Route path="/contact" element={<Contact />} />
-           </Routes>
-         </div>
-       </Router>
-     );
-   }
-
-   export default App;
-   ```
-
-4. **Run Your Application:**
-   Start your application to see routing in action.
-
-   ```bash
-   npm start
-   ```
-
-   or
-
-   ```bash
-   yarn start
-   ```
-
-### Summary
-
-- Install `react-router-dom` using npm or Yarn.
-- Import necessary components like `BrowserRouter`, `Route`, `Routes`, and `Link`.
-- Create your page components.
-- Configure the routing in your main App component using `Routes` and `Route`.
-- Use `Link` to navigate between different routes.
-
-This basic setup will give you a functional routing structure in your React application. As you build more complex applications, you can explore advanced features of `react-router-dom` like nested routes, route parameters, and lazy loading components.
-
-
-4. **Dynamic Routing**:
-   React Router also supports dynamic routes and route parameters. For instance, if you want a route that matches any user profile, you can use a route parameter:
-
-   ```jsx
-   <Route path="/profile/:username" element={<Profile />} />
-   ```
-
-   Inside the `Profile` component, you can access the `username` parameter via hooks:
-
-   ```jsx
-   import { useParams } from 'react-router-dom';
-
-   const Profile = () => {
-     const { username } = useParams();
-     return <h2>Profile of {username}</h2>;
-   };
-   ```
-
-5. **Nested Routes**:
-   You can also nest routes to create more complex layouts:
-
-   ```jsx
-   <Routes>
-     <Route path="/" element={<Home />}>
-       <Route path="subpage" element={<Subpage />} />
-     </Route>
-   </Routes>
-   ```
-
-   In this example, `Subpage` is nested under the `Home` component.
-
-React Router provides a lot of flexibility and control over navigation and is essential for building single-page applications (SPAs) with React.
-
-
-## Route guards
-
-Route guards are a common requirement in web applications to protect certain routes based on conditions like authentication status or user roles. In React Router, you can implement route guards by creating components that handle the logic for checking access before rendering routes.
-
-Here’s how you can implement route guards with React Router, step by step:
-
-### 1. Set Up Basic Routing
-
-First, set up your basic routing using React Router. Make sure you have React Router installed:
-
-```bash
-npm install react-router-dom
-# or
-yarn add react-router-dom
-```
-
-Here’s a simple setup with `BrowserRouter`:
-
-```jsx
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-
-const Home = () => <h2>Home</h2>;
-const Login = () => <h2>Login</h2>;
-const Dashboard = () => <h2>Dashboard</h2>;
+function Contact() {
+  return <h2>Contact Page</h2>;
+}
 
 function App() {
   return (
-    <Router>
+    <>
       <nav>
-        <ul>
-          <li><Link to="/">Home</Link></li>
-          <li><Link to="/login">Login</Link></li>
-          <li><Link to="/dashboard">Dashboard</Link></li>
-        </ul>
+        <Link to="/">Home</Link> |
+        <Link to="/about">About</Link> |
+        <Link to="/contact">Contact</Link>
       </nav>
 
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
       </Routes>
-    </Router>
+    </>
   );
 }
 
 export default App;
 ```
 
-### 2. Create a Route Guard Component
+**Classroom discussion:**
 
-You need a component that will handle the logic for checking whether a route should be accessible. This is often called `PrivateRoute` or `ProtectedRoute`. Here’s a basic example:
+What happens when the user clicks About?
 
-```jsx
-import React from 'react';
-import { Navigate } from 'react-router-dom';
+1. URL changes to `/about`.
+2. React Router checks the configured routes.
+3. It finds the matching route.
+4. The `About` component gets rendered.
+5. The application does not perform a full page reload.
 
-const ProtectedRoute = ({ element, isAuthenticated }) => {
-  return isAuthenticated ? element : <Navigate to="/login" />;
+**Important:** Prefer React Router's `Link` for internal navigation instead of ordinary `<a href>` links, which normally trigger a browser navigation.
+
+## **4. Dynamic routing – URL becomes data**
+
+Consider a student portal.
+
+Every student has a profile:
+
+```plaintext
+/profile/ravi
+/profile/shilpa
+/profile/pratik
+```
+
+Do we need three different components?
+
+No. We can reuse one component and pass the changing value through the URL.
+
+```typescript
+<Route path="/profile/:username" element={<Profile />} />
+```
+
+Read the parameter using `useParams()`:
+
+```typescript
+import { useParams } from "react-router-dom";
+
+function Profile() {
+  const { username } = useParams();
+
+  return (<h2>Profile of {username}</h2>);
+}
+
+export default Profile;
+```
+
+**Mentor insight:** The URL is not just a navigation address. It can also carry data that helps the application decide what to display.
+
+## **5. Nested routing – rooms inside rooms**
+
+Imagine a dashboard containing reports and settings.
+
+```plaintext
+/dashboard
+    |
+    |-- /reports
+    |
+    |-- /settings
+```
+
+The dashboard layout remains common while its content changes.
+
+Use `Outlet` to identify where nested components should appear.
+
+```typescript
+import { Outlet, Link } from "react-router-dom";
+
+function Dashboard() {
+  return (
+    <div>
+      <h2>Dashboard</h2>
+
+      <nav>
+        <Link to="reports">Reports</Link> |
+        <Link to="settings">Settings</Link>
+      </nav>
+
+      <Outlet />
+    </div>
+  );
+}
+```
+
+Configure the routes:
+
+```typescript
+<Routes>
+  <Route path="/dashboard" element={<Dashboard />}>
+    <Route path="reports" element={<Reports />} />
+    <Route path="settings" element={<Settings />} />
+  </Route>
+</Routes>
+```
+
+When the URL is `/dashboard/reports`, React renders the Dashboard component and places Reports inside its `Outlet`.
+
+## **6. Route guards – security at the door**
+
+Now imagine that the dashboard is restricted. Only authenticated users should enter. A route guard checks the user's authentication state before rendering a protected component.
+
+```typescript
+import { Navigate } from "react-router-dom";
+
+type ProtectedRouteProps = {
+  element: React.ReactNode;
+  isAuthenticated: boolean;
 };
+
+function ProtectedRoute({element, isAuthenticated }: ProtectedRouteProps) {
+
+  return isAuthenticated ? element : <Navigate to="/login" replace />;
+}
 
 export default ProtectedRoute;
 ```
 
-In this example, `ProtectedRoute` checks if the user is authenticated (`isAuthenticated`). If so, it renders the `element` passed to it; otherwise, it redirects to the login page.
+Use the guard:
 
-### 3. Use the Route Guard in Your Routing
-
-Update your routing to use the `ProtectedRoute` component. 
-
-Here’s how you can integrate the `ProtectedRoute` into your routing setup:
-
-```jsx
-import React, { useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import ProtectedRoute from './ProtectedRoute';
-
-const Home = () => <h2>Home</h2>;
-const Login = () => <h2>Login</h2>;
-const Dashboard = () => <h2>Dashboard</h2>;
-
-function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-
-  return (
-    <Router>
-      <nav>
-        <ul>
-          <li><Link to="/">Home</Link></li>
-          <li><Link to="/login">Login</Link></li>
-          <li><Link to="/dashboard">Dashboard</Link></li>
-        </ul>
-      </nav>
-
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/dashboard" element={<ProtectedRoute element={<Dashboard />} isAuthenticated={isAuthenticated} />} />
-      </Routes>
-    </Router>
-  );
-}
-
-export default App;
+```typescript
+<Route path="/dashboard" element={ <ProtectedRoute element={<Dashboard />} isAuthenticated={isAuthenticated} />}/>
 ```
 
-### 4. Handle Authentication Status
+If the user is authenticated, Dashboard is displayed. Otherwise, the user is redirected to Login.
 
-In a real application, you would handle authentication status through a more complex system involving authentication context or hooks. Here’s a brief example using context:
+## **7. Authentication Context – central identity system**
 
-```jsx
-import React, { createContext, useState, useContext } from 'react';
+Suppose the application has 30 components. Should every component independently check whether the user is logged in? That would create unnecessary duplication. React Context provides a shared authentication state.
 
-const AuthContext = createContext();
+```typescript
+import { createContext, useContext, useState, type ReactNode } from "react";
 
-export const AuthProvider = ({ children }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+type AuthContextType = {isAuthenticated: boolean; setIsAuthenticated: (value: boolean) => void; };
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined );
+
+export function AuthProvider({children}: {children: ReactNode;}) {
+  const [isAuthenticated, setIsAuthenticated] =useState(false);
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, setIsAuthenticated }}>
+    <AuthContext.Provider value={{ isAuthenticated, setIsAuthenticated }} >
       {children}
     </AuthContext.Provider>
   );
-};
-
-export const useAuth = () => useContext(AuthContext);
-```
-
-Then wrap your `App` component with `AuthProvider`:
-
-```jsx
-import React from 'react';
-import ReactDOM from 'react-dom';
-import { AuthProvider } from './auth';
-import App from './App';
-
-ReactDOM.render(
-  <AuthProvider>
-    <App />
-  </AuthProvider>,
-  document.getElementById('root')
-);
-```
-
-And use `useAuth` hook in your `App` component to get authentication status:
-
-```jsx
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import { useAuth } from './auth';
-import ProtectedRoute from './ProtectedRoute';
-
-const Home = () => <h2>Home</h2>;
-const Login = () => <h2>Login</h2>;
-const Dashboard = () => <h2>Dashboard</h2>;
-
-function App() {
-  const { isAuthenticated } = useAuth();
-
-  return (
-    <Router>
-      <nav>
-        <ul>
-          <li><Link to="/">Home</Link></li>
-          <li><Link to="/login">Login</Link></li>
-          <li><Link to="/dashboard">Dashboard</Link></li>
-        </ul>
-      </nav>
-
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/dashboard" element={<ProtectedRoute element={<Dashboard />} isAuthenticated={isAuthenticated} />} />
-      </Routes>
-    </Router>
-  );
 }
 
-export default App;
+export function useAuth() {
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error("useAuth must be used inside AuthProvider");
+  }
+
+  return context;
+}
 ```
 
-This way, you have a protected route setup that redirects users to the login page if they are not authenticated. You can extend this approach to handle different kinds of route guards, such as role-based access, by modifying the `ProtectedRoute` component accordingly.
+Wrap the application:
+
+```typescript
+<BrowserRouter>
+  <AuthProvider>
+    <App />
+  </AuthProvider>
+</BrowserRouter>
+```
+
+Now any component inside `AuthProvider` can access authentication state through `useAuth()`. This example demonstrates shared UI state. A real application must connect it to a genuine authentication API.
+
+## **8. Complete application navigation flow**
+
+```plaintext
+                  Browser
+                     |
+                     v
+             React Application
+                     |
+               BrowserRouter
+                     |
+                  Routes
+                     |
+          +----------+----------+
+          |          |          |
+          v          v          v
+         Home      Login     Dashboard
+                               |
+                         ProtectedRoute
+                               |
+                       Authentication?
+                          /       \
+                        No         Yes
+                        |           |
+                        v           v
+                      Login     Dashboard
+                                  |
+                                Outlet
+                                  |
+                          +-------+-------+
+                          |               |
+                          v               v
+                        Reports         Settings
+```
+
+## **9. Engineering lesson: route guard is not API security**
+
+This is an important distinction for full-stack developers.
+
+- **Authentication:** Who are you?
+- **Authorization:** What are you allowed to do?
+- **Route guarding:** Which frontend screen should you be allowed to see?
+
+A React route guard improves navigation and user experience. It does not secure backend data by itself.
+
+For example, hiding the Admin dashboard link does not stop someone from directly calling an Admin API.
+
+The ASP.NET Core backend must independently validate the user's identity and permissions using mechanisms such as JWT authentication and `[Authorize]` policies.
+
+## **10. Practical TAP lab – Student Management Portal**
+
+Build a React application with these routes:
+
+| URL                   | Component | Access        |
+| --------------------- | --------- | ------------- |
+| `/`                   | Home      | Public        |
+| `/login`              | Login     | Public        |
+| `/profile/:username`  | Profile   | Authenticated |
+| `/dashboard`          | Dashboard | Authenticated |
+| `/dashboard/reports`  | Reports   | Mentor/Admin  |
+| `/dashboard/settings` | Settings  | Authenticated |
+
+**Student tasks:**
+
+1. Install React Router.
+2. Configure `BrowserRouter`, `Routes` and `Route`.
+3. Create Home, Login and Dashboard components.
+4. Implement dynamic profile routing.
+5. Create nested Dashboard routes using `Outlet`.
+6. Implement a reusable `ProtectedRoute`.
+7. Share login state through `AuthContext`.
+8. Add role-based UI navigation for Student, Mentor and Admin.
+
+## **11. Knowledge check**
+
+**TAP routing quiz**
+
+0/4 answered
+
+**1. Which component enables browser-based routing?**
+
+Route
+
+BrowserRouter
+
+Link
+
+
+
+**2. Which hook reads /profile/:username?**
+
+useState
+
+useEffect
+
+useParams
+
+
+
+**3. Which component renders nested route content?**
+
+Outlet
+
+Navigate
+
+Routes
+
+
+
+**4. Does a React route guard secure an ASP.NET Core API?**
+
+Yes
+
+No
+
+
+
+Check answers
+
+## **Final mentor message**
+
+> Routing is not about navigation alone. It is about application architecture, security and user experience.
+>
+> Understand how URLs connect to components. Understand how components connect to state. Understand how state controls the user experience.
+>
+> Do not just learn React Router syntax. Learn how to design a multi-user application.
+ 

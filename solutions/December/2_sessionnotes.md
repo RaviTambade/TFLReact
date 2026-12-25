@@ -216,4 +216,3 @@ MySQL Database
 > Tomorrow, we should learn how to design an application.
 >
 > Remember: A good programmer writes functions. A good software engineer designs responsibilities, relationships and interactions.
-

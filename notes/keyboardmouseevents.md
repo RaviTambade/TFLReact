@@ -1,216 +1,681 @@
-Handling keyboard and mouse events in React components involves attaching event handlers to DOM elements and using React's synthetic event system. React provides a unified way to handle events, which can be used to respond to user interactions like clicks, key presses, and more. Here’s how you can handle these events effectively:
+# **TAP React Learning – Handling Keyboard and Mouse Events**
 
-### **1. Handling Mouse Events**
+## **Making React Components Interactive**
 
-Mouse events are triggered by user interactions with the mouse, such as clicks, hovering, and mouse movement. Common mouse events include `onClick`, `onMouseEnter`, `onMouseLeave`, `onMouseMove`, and `onDoubleClick`.
+**By Ravi Tambade – Chief Mentor, Transflower Learning**
 
-**Example: Handling Mouse Clicks**
+### **1. The Story: Events Are How Users Communicate with Applications**
 
-```jsx
-import React from 'react';
+Imagine a student using the Transflower Student Management Portal.
 
-function MouseEventsExample() {
-  const handleClick = () => {
-    alert('Button clicked!');
-  };
+The student performs different actions:
 
-  const handleMouseEnter = () => {
-    console.log('Mouse entered the button');
-  };
+- Clicks the Login button.
+- Moves the mouse over a menu.
+- Types a username.
+- Presses Enter to submit a form.
+- Presses Escape to close a dialog.
+- Double-clicks a student record.
 
-  return (
-    <button 
-      onClick={handleClick} 
-      onMouseEnter={handleMouseEnter}
-    >
-      Hover and Click Me
-    </button>
-  );
+How does the application understand these actions?
+
+Through **events**.
+
+An event is an occurrence or action that the application can respond to.
+
+In React, we attach event handlers to JSX elements to respond to user interactions.
+
+Think about it this way:
+
+| Real-world interaction   | React event    |
+| ------------------------ | -------------- |
+| Press a button           | `onClick`      |
+| Move mouse over a button | `onMouseEnter` |
+| Move mouse away          | `onMouseLeave` |
+| Type something           | `onChange`     |
+| Press a keyboard key     | `onKeyDown`    |
+| Release a key            | `onKeyUp`      |
+| Submit a form            | `onSubmit`     |
+
+## **2. Understanding React Event Handling**
+
+Consider a simple button.
+
+```typescript
+function App() {
+
+    function handleClick() {
+        alert("Welcome to Transflower!");
+    }
+
+    return (
+        <button onClick={handleClick}>
+            Click Me
+        </button>
+    );
 }
 
-export default MouseEventsExample;
+export default App;
 ```
 
-**Explanation:**
-- `onClick`: Called when the button is clicked.
-- `onMouseEnter`: Called when the mouse pointer enters the button area.
+Understand these three things:
 
-### **2. Handling Keyboard Events**
+1. `handleClick` is a JavaScript function.
+2. `onClick` is a React event handler prop.
+3. React invokes the function when the user clicks the button.
 
-Keyboard events are triggered by user interactions with the keyboard. Common keyboard events include `onKeyDown`, `onKeyPress`, and `onKeyUp`.
+**Important distinction:**
 
-**Example: Handling Key Presses**
+```typescript
+onClick={handleClick}    // Correct
+```
 
-```jsx
-import React, { useState } from 'react';
+```typescript
+onClick={handleClick()}  // Usually incorrect for event handling
+```
+
+The first passes a function reference. The second calls the function immediately during rendering.
+
+## **3. Handling Mouse Events**
+
+Mouse events allow us to respond to mouse interactions.
+
+Common React mouse event handlers:
+
+| Event           | Meaning                    |
+| --------------- | -------------------------- |
+| `onClick`       | Mouse click                |
+| `onDoubleClick` | Double click               |
+| `onMouseEnter`  | Pointer enters element     |
+| `onMouseLeave`  | Pointer leaves element     |
+| `onMouseDown`   | Mouse button pressed       |
+| `onMouseUp`     | Mouse button released      |
+| `onMouseMove`   | Pointer moves over element |
+
+### **Example: Mouse interaction**
+
+```typescript
+function MouseEventsExample() {
+
+    function handleClick() {
+        alert("Button clicked!");
+    }
+
+    function handleMouseEnter() {
+        console.log("Mouse entered the button");
+    }
+
+    function handleMouseLeave() {
+        console.log("Mouse left the button");
+    }
+
+    return (
+        <div>
+            <button
+                onClick={handleClick}
+                onMouseEnter={handleMouseEnter}
+                onMouseLeave={handleMouseLeave}
+            >
+                Hover and Click Me
+            </button>
+        </div>
+    );
+}
+```
+
+### **Classroom discussion**
+
+**Student:** Sir, can one button have multiple event handlers?
+
+**Mentor:** Yes. A button can respond to clicks, pointer entry, mouse movement and many other events.
+
+### **Practical example: Product Card**
+
+Imagine a retail application.
+
+When the user moves the mouse over a product, we want to highlight it.
+
+```typescript
+import { useState } from "react";
+
+function ProductCard() {
+
+    const [isHovered, setIsHovered] = useState(false);
+
+    return (
+        <div
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            style={{
+                padding: "20px",
+                border: "1px solid gray",
+                backgroundColor: isHovered ? "lightyellow" : "white"
+            }}
+        >
+            <h3>Laptop</h3>
+            <p>Price: ₹55000</p>
+
+            <button>Add to Cart</button>
+        </div>
+    );
+}
+```
+
+Here we combine:
+
+- Mouse events
+- React state
+- Conditional styling
+
+This is how interactive UI behavior is created.
+
+## **4. Handling Keyboard Events**
+
+Keyboard events allow applications to respond to key presses.
+
+Common events:
+
+- `onKeyDown`
+- `onKeyUp`
+
+`onKeyPress` is deprecated in modern browser event handling. Prefer `onKeyDown` for detecting key presses.
+
+### **Example: Detect keyboard input**
+
+```typescript
+import { useState } from "react";
 
 function KeyboardEventsExample() {
-  const [key, setKey] = useState('');
 
-  const handleKeyDown = (event) => {
-    setKey(event.key);
-    console.log(`Key pressed: ${event.key}`);
-  };
+    const [key, setKey] = useState("");
 
-  return (
-    <div 
-      tabIndex="0" // Makes the div focusable so it can receive keyboard events
-      onKeyDown={handleKeyDown}
-    >
-      <p>Press any key while this div is focused.</p>
-      <p>Last pressed key: {key}</p>
-    </div>
-  );
+    function handleKeyDown(
+        event: React.KeyboardEvent<HTMLInputElement>
+    ) {
+        setKey(event.key);
+
+        console.log("Pressed key:", event.key);
+    }
+
+    return (
+        <div>
+            <h2>Keyboard Events</h2>
+
+            <input
+                type="text"
+                placeholder="Press any key"
+                onKeyDown={handleKeyDown}
+            />
+
+            <p>Last pressed key: {key}</p>
+        </div>
+    );
 }
 
 export default KeyboardEventsExample;
 ```
 
-**Explanation:**
-- `onKeyDown`: Called when a key is pressed.
-- `tabIndex="0"`: Makes the `div` focusable so that it can receive keyboard events.
+### **Understanding event.key**
 
-### **3. Combining Mouse and Keyboard Events**
+The `event.key` property tells us which key was pressed.
 
-You can combine both mouse and keyboard events in a single component to handle various types of user interactions.
+| Key pressed | `event.key`    |
+| ----------- | -------------- |
+| A           | `"a"` or `"A"` |
+| Enter       | `"Enter"`      |
+| Escape      | `"Escape"`     |
+| Space       | `" "`          |
+| Arrow Up    | `"ArrowUp"`    |
+| Backspace   | `"Backspace"`  |
 
-**Example: Combining Events**
+### **Example: Submit using Enter**
 
-```jsx
-import React, { useState } from 'react';
+```typescript
+import { useState } from "react";
+
+function LoginExample() {
+
+    const [username, setUsername] = useState("");
+
+    function handleKeyDown(
+        event: React.KeyboardEvent<HTMLInputElement>
+    ) {
+
+        if (event.key === "Enter") {
+            alert(`Welcome ${username}`);
+        }
+    }
+
+    return (
+        <div>
+            <input
+                value={username}
+                onChange={e => setUsername(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Enter username"
+            />
+        </div>
+    );
+}
+```
+
+**Mentor's observation:** Keyboard events are especially useful in search boxes, login forms, menus, dialogs and accessibility features.
+
+## **5. Combining Mouse and Keyboard Events**
+
+Real applications need to respond to multiple forms of interaction.
+
+Let's create a small interactive component.
+
+```typescript
+import { useState } from "react";
 
 function CombinedEventsExample() {
-  const [text, setText] = useState('');
-  const [message, setMessage] = useState('');
 
-  const handleClick = () => {
-    setMessage('Button clicked!');
-  };
+    const [text, setText] = useState("");
+    const [message, setMessage] = useState("");
 
-  const handleChange = (event) => {
-    setText(event.target.value);
-  };
-
-  const handleKeyDown = (event) => {
-    if (event.key === 'Enter') {
-      setMessage('Enter key pressed!');
+    function handleClick() {
+        setMessage("Button clicked!");
     }
-  };
 
-  return (
-    <div>
-      <button onClick={handleClick}>Click Me</button>
-      <input 
-        type="text" 
-        value={text}
-        onChange={handleChange}
-        onKeyDown={handleKeyDown}
-      />
-      <p>{message}</p>
-    </div>
-  );
+    function handleKeyDown(
+        event: React.KeyboardEvent<HTMLInputElement>
+    ) {
+
+        if (event.key === "Enter") {
+            setMessage("Enter key pressed!");
+        }
+    }
+
+    return (
+        <div>
+
+            <button onClick={handleClick}>
+                Click Me
+            </button>
+
+            <input
+                value={text}
+                onChange={e => setText(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Type something"
+            />
+
+            <p>{message}</p>
+
+            <p>You typed: {text}</p>
+
+        </div>
+    );
 }
 
 export default CombinedEventsExample;
 ```
 
-**Explanation:**
-- `onClick`: Handles button click.
-- `onChange`: Handles input changes.
-- `onKeyDown`: Detects key presses in the input field.
+Here we use three event handlers:
 
-### **4. Event Object and Synthetic Events**
+- `onClick`
+- `onChange`
+- `onKeyDown`
 
-React wraps browser native events with its own `SyntheticEvent` object, providing a consistent interface across different browsers. You can access event properties like `event.target`, `event.type`, `event.key`, etc.
+Notice that `onChange` handles changes in the input value. `onKeyDown` handles keyboard actions.
 
-**Example: Using Event Object**
+## **6. Understanding the React Event Object**
 
-```jsx
-import React from 'react';
+Whenever an event occurs, React provides an event object to the handler.
 
+React uses `SyntheticEvent` to provide a consistent event interface.
+
+Example:
+
+```typescript
 function EventObjectExample() {
-  const handleClick = (event) => {
-    console.log('Event type:', event.type);
-    console.log('Clicked element:', event.target);
-  };
 
-  return (
-    <button onClick={handleClick}>
-      Click Me
-    </button>
-  );
+    function handleClick(
+        event: React.MouseEvent<HTMLButtonElement>
+    ) {
+
+        console.log("Event type:", event.type);
+
+        console.log("Target:", event.target);
+
+        console.log("Current target:", event.currentTarget);
+    }
+
+    return (
+        <button onClick={handleClick}>
+            Click Me
+        </button>
+    );
 }
-
-export default EventObjectExample;
 ```
 
-**Explanation:**
-- `event.type`: The type of event (e.g., 'click').
-- `event.target`: The element that triggered the event.
+Important properties:
 
-### **5. Preventing Default Behavior**
+| Property                  | Meaning                               |
+| ------------------------- | ------------------------------------- |
+| `event.type`              | Event type                            |
+| `event.target`            | Actual element where event originated |
+| `event.currentTarget`     | Element whose handler is executing    |
+| `event.key`               | Keyboard key                          |
+| `event.preventDefault()`  | Prevent default browser action        |
+| `event.stopPropagation()` | Stop event bubbling                   |
 
-Sometimes, you might need to prevent the default behavior of an event (e.g., form submission or link navigation).
+### **target versus currentTarget**
 
-**Example: Preventing Default Behavior**
+This is an important concept.
 
-```jsx
-import React from 'react';
+Consider:
 
-function PreventDefaultExample() {
-  const handleSubmit = (event) => {
-    event.preventDefault(); // Prevents the default form submission
-    alert('Form submitted!');
-  };
+```typescript
+function ParentExample() {
 
-  return (
-    <form onSubmit={handleSubmit}>
-      <button type="submit">Submit</button>
-    </form>
-  );
+    function handleClick(
+        event: React.MouseEvent<HTMLDivElement>
+    ) {
+        console.log("Target:", event.target);
+        console.log("Current:", event.currentTarget);
+    }
+
+    return (
+        <div onClick={handleClick}>
+            <button>Click Child</button>
+        </div>
+    );
 }
-
-export default PreventDefaultExample;
 ```
 
-**Explanation:**
-- `event.preventDefault()`: Prevents the default action associated with the event (e.g., form submission).
+When the button is clicked:
 
-### **6. Event Delegation**
+- `event.target` refers to the button.
+- `event.currentTarget` refers to the parent `div`.
 
-In React, event delegation is handled automatically. Instead of adding event listeners to multiple child elements, React handles events at the root and delegates them to the target elements, which helps with performance and memory usage.
+Why?
 
-**Example: Event Delegation**
+Because the click originates on the button and bubbles up to the parent.
 
-```jsx
-import React from 'react';
+## **7. Event Bubbling and Event Delegation**
 
-function EventDelegationExample() {
-  const handleClick = (event) => {
-    console.log('Clicked element:', event.target);
-  };
+Imagine a family.
 
-  return (
-    <div onClick={handleClick}>
-      <button>Button 1</button>
-      <button>Button 2</button>
-    </div>
-  );
-}
+A child performs an action. The information reaches the parent, and the parent can respond.
 
-export default EventDelegationExample;
+DOM events often behave similarly.
+
+This process is called **event bubbling**.
+
+```plaintext
+       Parent DIV
+           |
+           |
+       Child BUTTON
+           |
+       User clicks
+           |
+           v
+      Event originates
+           |
+           v
+       Child handler
+           |
+           v
+       Parent handler
 ```
 
-**Explanation:**
-- The `div` listens for click events and determines which button was clicked using `event.target`.
+Example:
 
-### **Summary**
+```typescript
+function EventBubblingExample() {
 
-- **Mouse Events:** Use `onClick`, `onMouseEnter`, `onMouseLeave`, and others to handle interactions with the mouse.
-- **Keyboard Events:** Use `onKeyDown`, `onKeyPress`, `onKeyUp`, and others to handle keyboard interactions.
-- **Combining Events:** Handle both mouse and keyboard events in a single component for comprehensive interaction management.
-- **Event Object:** Access properties of the event through the `SyntheticEvent` object.
-- **Preventing Default Behavior:** Use `event.preventDefault()` to prevent the default action of an event.
-- **Event Delegation:** React automatically manages event delegation to optimize performance.
+    function handleParentClick() {
+        console.log("Parent clicked");
+    }
 
-By understanding and using these event handling techniques, you can create interactive and responsive React applications.
+    function handleChildClick() {
+        console.log("Child clicked");
+    }
+
+    return (
+        <div onClick={handleParentClick}>
+
+            <button onClick={handleChildClick}>
+                Click Me
+            </button>
+
+        </div>
+    );
+}
+```
+
+Clicking the button invokes the child handler and then the parent handler through bubbling.
+
+### **Stop event propagation**
+
+Sometimes we don't want the event to reach the parent.
+
+```typescript
+function ChildExample() {
+
+    function handleChildClick(
+        event: React.MouseEvent<HTMLButtonElement>
+    ) {
+
+        event.stopPropagation();
+
+        console.log("Child clicked");
+    }
+
+    return (
+        <div onClick={() => console.log("Parent clicked")}>
+
+            <button onClick={handleChildClick}>
+                Click Me
+            </button>
+
+        </div>
+    );
+}
+```
+
+Now the button click does not bubble to the parent `div`.
+
+React implements event delegation internally for many events, so developers usually attach handlers to JSX elements rather than manually registering a separate browser event listener on every element.
+
+## **8. Preventing Default Browser Behavior**
+
+Some browser events have default behavior.
+
+Examples:
+
+- Submitting a form reloads or navigates the page.
+- Clicking a link navigates to another location.
+- Pressing certain keys can trigger browser behavior.
+
+We can prevent the default behavior using:
+
+```typescript
+event.preventDefault();
+```
+
+### **Example: Form submission**
+
+```typescript
+function FormExample() {
+
+    function handleSubmit(
+        event: React.FormEvent<HTMLFormElement>
+    ) {
+
+        event.preventDefault();
+
+        alert("Form submitted using React!");
+    }
+
+    return (
+        <form onSubmit={handleSubmit}>
+
+            <input
+                type="text"
+                placeholder="Enter name"
+            />
+
+            <button type="submit">
+                Submit
+            </button>
+
+        </form>
+    );
+}
+```
+
+Why do we use `preventDefault()`?
+
+Because we want React to handle the submission instead of allowing the browser's normal form navigation behavior.
+
+## **9. A Practical TAP Lab – Interactive Student Portal**
+
+Let's combine our learning.
+
+**Business requirement:** Create an interactive student search panel.
+
+Features:
+
+1. Enter a student's name.
+2. Press Enter to search.
+3. Click Search to search.
+4. Display the search message.
+5. Clear the search using a button.
+
+```typescript
+import { useState } from "react";
+
+function StudentSearch() {
+
+    const [name, setName] = useState("");
+    const [message, setMessage] = useState("");
+
+    function searchStudent() {
+
+        if (name.trim() === "") {
+            setMessage("Please enter a student name");
+            return;
+        }
+
+        setMessage(`Searching for ${name}...`);
+    }
+
+    function handleKeyDown(
+        event: React.KeyboardEvent<HTMLInputElement>
+    ) {
+
+        if (event.key === "Enter") {
+            searchStudent();
+        }
+    }
+
+    function clearSearch() {
+        setName("");
+        setMessage("");
+    }
+
+    return (
+        <div>
+
+            <h2>Student Search</h2>
+
+            <input
+                value={name}
+                onChange={e => setName(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Enter student name"
+            />
+
+            <button onClick={searchStudent}>
+                Search
+            </button>
+
+            <button onClick={clearSearch}>
+                Clear
+            </button>
+
+            <p>{message}</p>
+
+        </div>
+    );
+}
+
+export default StudentSearch;
+```
+
+This component combines keyboard events, mouse events and React state.
+
+## **10. Interactive Classroom Demonstration**
+
+Try this small example to understand how React responds to keyboard and mouse interactions.
+
+**React Event Playground**
+
+Type something and press Enter
+
+Click MeClear
+
+Mouse interaction areaMove your pointer over this area and click it.Pointer is outside the area
+
+Event result:
+
+Waiting for an interaction...
+
+Experiment: type text, press Enter, click buttons and observe the result.
+
+## **11. Common Mistakes to Avoid**
+
+| Mistake                                             | Correct approach                                |
+| --------------------------------------------------- | ----------------------------------------------- |
+| `onClick={handleClick()}`                           | `onClick={handleClick}`                         |
+| Using `onKeyPress`                                  | Prefer `onKeyDown`                              |
+| Forgetting `preventDefault()` in form submission    | Prevent unwanted browser navigation             |
+| Modifying state directly in event handlers          | Use state setters                               |
+| Ignoring TypeScript event types                     | Use `React.MouseEvent` or `React.KeyboardEvent` |
+| Attaching keyboard handlers to unfocusable elements | Use inputs, buttons or appropriate `tabIndex`   |
+
+**Accessibility reminder:** Don't make an application dependent only on mouse events. Native buttons, links and form controls already support keyboard interaction. Use semantic HTML and ensure custom interactive elements can be reached and operated by keyboard.
+
+## **12. Knowledge Check**
+
+1. What is the difference between `onClick` and `onDoubleClick`?
+2. What is the purpose of `onMouseEnter`?
+3. What does `event.key` return?
+4. What is the difference between `event.target` and `event.currentTarget`?
+5. What does `event.preventDefault()` do?
+6. What is event bubbling?
+7. Why is `onKeyPress` not recommended for modern React applications?
+
+## **13. Mentor's Closing Message**
+
+Students,
+
+A software application is not just a collection of screens.
+
+It is an interactive system.
+
+Users communicate with applications through mouse clicks, keyboard input, touch interactions and form submissions.
+
+React gives us a consistent way to respond to those interactions.
+
+Remember:
+
+- Events capture user actions.
+- Event handlers execute application logic.
+- State remembers application changes.
+- React updates the UI.
+
+**Think beyond the button. Understand the complete interaction.**
+
+The next time you build a React component, ask yourself:
+
+"What can the user do here, and how should my application respond?"
+
+That is the beginning of interactive application engineering.
+
+ 

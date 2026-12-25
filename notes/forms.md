@@ -1,238 +1,543 @@
-In React, forms can be handled using either controlled or uncontrolled components. Each approach has its own advantages and is suitable for different scenarios.:
+# **TAP React Session: Forms in React – Controlled, Uncontrolled and React Hook Form**
 
-### **1. Controlled Components**
 
-**Description:**
-Controlled components are components that control form data via React state. The form elements (such as `<input>`, `<textarea>`, and `<select>`) are bound to the state of the React component.
+## **1. Understanding the problem: Why do we need forms?**
 
-**Key Concepts:**
-- **State Management:** Form values are controlled through the component’s state.
-- **Event Handling:** Form inputs use event handlers to update the state.
+Imagine we are developing a **Student Registration Portal** for Transflower.
 
-**Example:**
-```jsx
-import { useState } from 'react';
+A student visits the portal and enters:
 
-function ControlledForm() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: ''
-  });
+- Student name
+- Email address
+- Mobile number
+- Course selection
+- Password
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prevData) => ({
-      ...prevData,
-      [name]: value
-    }));
-  };
+Where should React store this information?
 
-  const handleSubmit = (e) => {
+Who is responsible for managing the entered values?
+
+There are three popular approaches:
+
+1. Controlled Components – React manages the form data.
+2. Uncontrolled Components – The browser DOM manages the form data.
+3. React Hook Form – A library that simplifies form management.
+
+Let's understand each approach.
+
+## **2. Controlled Components – React is in control**
+
+Think of a classroom attendance register.
+
+Whenever a student changes their information, the teacher updates the register. The register always contains the latest information.
+
+In a controlled React component, **React state acts as the register**.
+
+**How controlled forms work**
+
+**User types into input**
+
+**onChange event**
+
+**setState() updates React state**
+
+**React re-renders with the updated value**
+
+### **Example: Student Registration Form**
+
+```typescript
+import { useState } from "react";
+
+interface Student {
+    name: string;
+    email: string;
+}
+
+function StudentRegistration() {
+
+    const [student, setStudent] = useState<Student>({
+        name: "",
+        email: ""
+    });
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+
+        setStudent(prev => ({...prev,[name]: value}));
+    };
+
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        console.log("Student Details:", student);
+    };
+
+    return (
+        <form onSubmit={handleSubmit}>
+
+            <h2>Student Registration</h2>
+
+            <label htmlFor="name">Name</label>
+            <input id="name"  name="name"  value={student.name}  onChange={handleChange} />
+
+            <br />
+
+            <label htmlFor="email">Email</label>
+            <input   id="email" name="email" type="email"  value={student.email} onChange={handleChange} />
+
+            <br />
+
+            <button type="submit"> Register </button>
+
+            <p>Student: {student.name}</p>
+            <p>Email: {student.email}</p>
+
+        </form>
+    );
+}
+
+export default StudentRegistration;
+```
+
+### **Important concepts**
+
+| Concept            | Responsibility                |
+| ------------------ | ----------------------------- |
+| `useState()`       | Stores form data              |
+| `value`            | Connects input to React state |
+| `onChange`         | Captures user input           |
+| `setStudent()`     | Updates state                 |
+| `onSubmit`         | Handles submission            |
+| `preventDefault()` | Prevents browser page reload  |
+
+**Remember:** A controlled input needs both `value` and `onChange` to keep the input synchronized with React state.
+
+### **Advantages**
+
+- Single source of truth.
+- Easy validation.
+- Conditional form fields.
+- Live preview of entered information.
+- Easy integration with API calls.
+
+### **Disadvantages**
+
+- More event-handling code.
+- Frequent state updates.
+- Large forms may require thoughtful performance optimization.
+
+## **3. Uncontrolled Components – DOM is in control**
+
+Now imagine a student filling out a traditional paper registration form. The student writes information directly on the paper. The teacher reads the form only when the student submits it. This is similar to an uncontrolled component. The browser DOM maintains the input values. React reads them when required using a **ref**.
+
+### **Example: Uncontrolled Student Form**
+
+```typescript
+import { useRef } from "react";
+
+function StudentForm() {
+
+    const nameRef = useRef<HTMLInputElement>(null);
+    const emailRef = useRef<HTMLInputElement>(null);
+
+    const handleSubmit = ( e: React.FormEvent<HTMLFormElement> ) => {
+        e.preventDefault();
+
+        const name = nameRef.current?.value;
+        const email = emailRef.current?.value;
+        console.log("Name:", name);
+        console.log("Email:", email);
+    };
+
+    return (
+        <form onSubmit={handleSubmit}>
+
+            <h2>Student Registration</h2>
+            <label htmlFor="name">Name</label>
+            <input id="name" type="text" ref={nameRef} defaultValue="" />
+            <br />
+            <label htmlFor="email">Email</label>
+            <input id="email" type="email" ref={emailRef} defaultValue="" />
+            <br />
+            <button type="submit"> Register </button>
+        </form>
+    );
+}
+
+export default StudentForm;
+```
+
+### **Understanding useRef()**
+
+```typescript
+const nameRef = useRef<HTMLInputElement>(null);
+```
+
+This creates a reference to an input element.
+
+```typescript
+ref={nameRef}
+```
+
+React connects the reference to the DOM element.
+
+```typescript
+nameRef.current?.value
+```
+
+We access the actual value entered by the user.
+
+**Important:** `defaultValue` sets the initial value. Unlike `value`, it does not continuously synchronize the input with React state.
+
+### **Advantages**
+
+- Less state-management code.
+- Useful for simple forms.
+- Convenient when integrating with libraries that directly manipulate DOM elements.
+- Useful for file inputs.
+
+### **Disadvantages**
+
+- Form values are not automatically available in React state.
+- Live validation and conditional UI require additional logic.
+- Synchronization with other components requires extra work.
+
+## **4. Controlled vs Uncontrolled – Compare the approaches**
+
+| Feature         | Controlled        | Uncontrolled                 |
+| --------------- | ----------------- | ---------------------------- |
+| Data owner      | React state       | Browser DOM                  |
+| Main mechanism  | `useState`        | `useRef`                     |
+| Input property  | `value`           | `defaultValue`               |
+| Change handling | `onChange`        | Usually not required         |
+| Live validation | Straightforward   | Requires additional handling |
+| Live preview    | Easy              | Requires reading DOM         |
+| Code complexity | More              | Less                         |
+| Best suited for | Interactive forms | Simple forms                 |
+
+One important clarification: uncontrolled components are not automatically faster in every application. Performance depends on the form size, rendering strategy and validation requirements.
+
+## **5. React Hook Form – A practical form management library**
+
+As applications grow, managing every input with separate state variables can become repetitive.
+
+Consider a registration form containing 20 fields:
+
+- Personal details
+- Education details
+- Address
+- Skills
+- Course selection
+- Password
+
+Managing all the fields manually can create considerable boilerplate. This is where **React Hook Form** becomes useful.
+
+
+### **Install the library**
+
+```bash
+npm install react-hook-form
+```
+
+### **Example: Registration Form**
+
+```typescript
+import { useForm } from "react-hook-form";
+
+interface Student {
+    name: string;
+    email: string;
+}
+
+function StudentRegistration() {
+
+    const {
+        register,
+        handleSubmit,
+        formState: { errors }
+    } = useForm<Student>();
+
+    const onSubmit = (data: Student) => {
+        console.log("Student Details:", data);
+    };
+
+    return (
+        <form onSubmit={handleSubmit(onSubmit)}>
+            <h2>Student Registration</h2>
+
+            <label>Name</label>
+            <input {...register("name", {required: "Name is required"})} />
+
+            {errors.name && (<p>{errors.name.message}</p>)}
+
+            <label>Email</label>
+            <input type="email" {...register("email", {required: "Email is required"})} />
+
+            {errors.email && (<p>{errors.email.message}</p>)}
+            <button type="submit"> Register</button>
+        </form>
+    );
+}
+
+export default StudentRegistration;
+```
+
+### **Understand the important functions**
+
+| Function           | Purpose                          |
+| ------------------ | -------------------------------- |
+| `useForm()`        | Initializes form management      |
+| `register()`       | Registers an input field         |
+| `handleSubmit()`   | Validates and handles submission |
+| `formState.errors` | Provides validation errors       |
+| `watch()`          | Observes field values            |
+| `reset()`          | Resets form values               |
+| `setValue()`       | Programmatically updates a field |
+
+### **What happens internally?**
+
+```plaintext
+User enters information
+          |
+          v
+    Input Fields
+          |
+          v
+   register("name")
+          |
+          v
+    React Hook Form
+          |
+          v
+    Validation
+          |
+          v
+    handleSubmit()
+          |
+          v
+     onSubmit(data)
+          |
+          v
+      REST API
+```
+
+React Hook Form commonly uses uncontrolled inputs internally and subscribes to relevant form state changes to reduce unnecessary re-renders. It can also work with controlled third-party components through its `Controller` API.
+
+## **6. Connecting React Forms with ASP.NET Core Web API**
+
+Let's connect our registration form to the backend.
+
+The architecture:
+
+```plaintext
+StudentRegistration.tsx
+          |
+          | Form submission
+          v
+     React Service
+          |
+          | HTTP POST + JSON
+          v
+  ASP.NET Core Web API
+          |
+          v
+  Student Controller
+          |
+          v
+  Student Service
+          |
+          v
+      Database
+```
+
+### **React service**
+
+```typescript
+interface Student {
+    name: string;
+    email: string;
+}
+
+export async function registerStudent(
+    student: Student
+) {
+    const response = await fetch("http://localhost:5124/api/students",
+        {
+            method: "POST",
+            headers: {"Content-Type": "application/json" },
+            body: JSON.stringify(student)
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error("Student registration failed");
+    }
+
+    return response.json();
+}
+```
+
+### **Invoke the service from a form**
+
+```typescript
+const handleSubmit = async ( e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log('Form submitted:', formData);
-  };
 
-  return (
-    <form onSubmit={handleSubmit}>
-      <label>
-        Name:
-        <input
-          type="text"
-          name="name"
-          value={formData.name}
-          onChange={handleChange}
-        />
-      </label>
-      <br />
-      <label>
-        Email:
-        <input
-          type="email"
-          name="email"
-          value={formData.email}
-          onChange={handleChange}
-        />
-      </label>
-      <br />
-      <button type="submit">Submit</button>
-    </form>
-  );
-}
+    try {
+        const result = await registerStudent(student);
+        console.log("Registration successful", result);
+    }
+    catch (error) {
+        console.error(error);
+    }
+};
 ```
 
-**Advantages:**
-- Provides a single source of truth for form data.
-- Easier to manage form state and validation.
-- Better integration with React’s reactivity and lifecycle.
+In a production application, also maintain loading, success and error states, validate data on the server, and configure CORS appropriately.
 
-### **2. Uncontrolled Components**
+## **7. When should we use each approach?**
 
-**Description:**
-Uncontrolled components use the DOM itself to handle form data. Instead of using React state, form values are accessed via refs.
+| Scenario                     | Recommended approach          |
+| ---------------------------- | ----------------------------- |
+| Simple login form            | Controlled or React Hook Form |
+| Student registration         | Controlled or React Hook Form |
+| Large multi-section form     | React Hook Form               |
+| Live search box              | Controlled                    |
+| File upload                  | Uncontrolled with `useRef`    |
+| Third-party DOM-based widget | Often uncontrolled            |
+| Complex validation           | React Hook Form               |
 
-**Key Concepts:**
-- **Refs:** Use React’s `ref` attribute to directly access DOM elements.
-- **No State Management:** Form values are managed by the DOM rather than React state.
+There is no rule that every React form must use the same approach.
 
-**Example:**
-```jsx
-import { useRef } from 'react';
+Choose based on the form's behavior, complexity and integration requirements.
 
-function UncontrolledForm() {
-  const nameRef = useRef();
-  const emailRef = useRef();
+## **8. TAP Hands-on Lab: Build Student Registration**
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log('Form submitted:');
-    console.log('Name:', nameRef.current.value);
-    console.log('Email:', emailRef.current.value);
-  };
+Practical assignment
 
-  return (
-    <form onSubmit={handleSubmit}>
-      <label>
-        Name:
-        <input
-          type="text"
-          ref={nameRef}
-        />
-      </label>
-      <br />
-      <label>
-        Email:
-        <input
-          type="email"
-          ref={emailRef}
-        />
-      </label>
-      <br />
-      <button type="submit">Submit</button>
-    </form>
-  );
-}
+**Problem statement:** Build a Student Registration module for the Transflower Student Management Portal.
+
+### **Requirements**
+
+1. Capture student name.
+2. Capture email address.
+3. Capture mobile number.
+4. Select a programming course: .NET, Java or Python.
+5. Select gender.
+6. Accept terms and conditions.
+7. Validate mandatory fields.
+8. Submit student details to ASP.NET Core Web API.
+9. Display registration success or failure.
+10. Reset the form after successful registration.
+
+### **Suggested component structure**
+
+```plaintext
+src/
+ |
+ +-- components/
+ |     |
+ |     +-- StudentRegistration.tsx
+ |     +-- FormInput.tsx
+ |     +-- FormSelect.tsx
+ |
+ +-- models/
+ |     |
+ |     +-- Student.ts
+ |
+ +-- services/
+       |
+       +-- StudentService.ts
 ```
 
-**Advantages:**
-- Simpler for forms that do not need complex validation or state management.
-- Less overhead for forms with static or minimal interactivity.
+### **Suggested development sprints**
 
-### **3. Using `useForm` Hook from React Hook Form**
+| Sprint   | Task                        |
+| -------- | --------------------------- |
+| Sprint 1 | Build form UI               |
+| Sprint 2 | Implement controlled inputs |
+| Sprint 3 | Implement validation        |
+| Sprint 4 | Integrate REST API          |
+| Sprint 5 | Test and demonstrate        |
 
-**Description:**
-React Hook Form is a popular library that simplifies form handling with minimal re-renders and validation support.
+### **Assessment rubric**
 
-**Key Concepts:**
-- **Minimal Re-Renders:** Optimized performance by reducing re-renders.
-- **Validation:** Built-in validation and schema validation support.
+| Assessment area                  | Marks   |
+| -------------------------------- | ------- |
+| Form UI and structure            | 10      |
+| State management                 | 20      |
+| Input validation                 | 20      |
+| Event handling                   | 15      |
+| API integration                  | 25      |
+| Error handling and demonstration | 10      |
+| **Total**                        | **100** |
 
-**Example:**
-```jsx
-import { useForm } from 'react-hook-form';
+## **9. Knowledge check**
 
-function HookForm() {
-  const { register, handleSubmit, formState: { errors } } = useForm();
-  
-  const onSubmit = (data) => {
-    console.log('Form submitted:', data);
-  };
+**React Forms – Quick Quiz**
 
-  return (
-    <form onSubmit={handleSubmit(onSubmit)}>
-      <label>
-        Name:
-        <input
-          type="text"
-          {...register('name', { required: 'Name is required' })}
-        />
-        {errors.name && <p>{errors.name.message}</p>}
-      </label>
-      <br />
-      <label>
-        Email:
-        <input
-          type="email"
-          {...register('email', { required: 'Email is required' })}
-        />
-        {errors.email && <p>{errors.email.message}</p>}
-      </label>
-      <br />
-      <button type="submit">Submit</button>
-    </form>
-  );
-}
-```
+0/4 answered
 
-**Advantages:**
-- Reduces boilerplate code for form handling.
-- Provides built-in validation and easy integration with validation libraries.
-- Enhances performance with minimal re-renders.
+**1. Who manages the form value in a controlled component?**
 
+Browser DOM
 
-## Controlled Forms vs. UnControlled Forms
+React state
 
-In React, forms can be handled using either **controlled** or **uncontrolled** components. Each approach has its own advantages and is suitable for different scenarios. Here’s a detailed comparison between controlled and uncontrolled forms, including their use cases and benefits:
-
-### **Controlled Components**
-
-In controlled components, form inputs are bound to React state. This means that the form data is managed by React, and changes to the input values are handled via React’s state management.
-
-#### **How Controlled Components Work**
-
-- **State Management**: The value of form fields is controlled by the component’s state.
-- **Event Handling**: Input values are updated through event handlers that modify the state.
+Database
 
 
 
-#### **Benefits of Controlled Components**
+**2. Which Hook is commonly used to access an uncontrolled input?**
 
-1. **Predictable State Management**: The form data is always in sync with React’s state. This makes it easier to handle validation, conditional rendering, and other logic.
-2. **Single Source of Truth**: The form data is managed by React, ensuring a single source of truth for the state.
-3. **Ease of Validation**: Validation can be performed easily before form submission, as all the input data is readily available in the component’s state.
-4. **Enhanced Debugging**: Since the state is explicitly managed by React, debugging and testing become more straightforward.
+useEffect
 
-#### **Drawbacks of Controlled Components**
+useMemo
 
-1. **Performance Overhead**: For very large forms or frequent updates, controlling form input through state can introduce performance overhead.
-2. **Boilerplate Code**: Managing form state and handlers can result in boilerplate code, especially for complex forms.
-
-### **Uncontrolled Components**
-
-In uncontrolled components, form data is handled by the DOM rather than React’s state. Refs are used to access and manipulate form values directly.
-
-#### **How Uncontrolled Components Work**
-
-- **DOM Management**: Form values are managed by the DOM. React does not directly manage the state of form elements.
-- **Refs Usage**: `useRef` or `createRef` is used to access form values.
+useRef
 
 
 
-#### **Benefits of Uncontrolled Components**
+**3. Which property initializes an uncontrolled input?**
 
-1. **Less Boilerplate**: Requires less code for managing form state and input handlers.
-2. **Better Performance for Large Forms**: Since React is not managing the form state, there is less overhead, which can be beneficial for large forms or high-frequency updates.
-3. **Easy to Integrate with Non-React Libraries**: Uncontrolled components can be easier to integrate with third-party libraries that expect traditional DOM behavior.
+defaultValue
 
-#### **Drawbacks of Uncontrolled Components**
+value
 
-1. **Less Predictable State**: Since form state is managed by the DOM, it’s harder to synchronize form values with other parts of the application.
-2. **Harder to Validate**: Validation requires directly querying the DOM, which can be less straightforward than handling it through React’s state.
-3. **No Built-in Synchronization**: You have to manually handle synchronization and data flow between the form and other parts of the application.
-
-### **When to Use Each Approach**
-
-- **Controlled Components**: Use controlled components when you need to manage form state explicitly, perform validation, or have a high degree of interaction between the form and other components.
-  
-- **Uncontrolled Components**: Use uncontrolled components when you want to minimize boilerplate code or when dealing with simpler forms where React state management is not required.
-
-### **Conclusion**
-
-Both controlled and uncontrolled components have their place in React forms. Controlled components offer more robust state management and validation capabilities, making them suitable for complex forms. Uncontrolled components can be useful for simpler forms or scenarios where performance optimization is crucial.
-
-Choosing between controlled and uncontrolled components depends on the specific needs of your application and the complexity of the form you are working with.
+setValue
 
 
 
+**4. What does register() do in React Hook Form?**
+
+Creates a database table
+
+Registers an input field
+
+Navigates to a route
 
 
-Each approach has its own advantages and is suited to different types of forms and requirements. Choosing the right one depends on the complexity of the form, the need for validation, performance considerations, and personal or team preferences.
+
+Check answers
+
+## **10. Ravi Sir's Mentor Message**
+
+A form is not just a collection of text boxes.
+
+It is a communication bridge between a user and an application.
+
+When a student enters information, React must capture it, validate it, manage it and eventually send it to the backend.
+
+Understand the responsibility of each layer:
+
+- **HTML** provides the form structure.
+- **DOM** maintains browser input elements.
+- **React state** manages application data.
+- **Hooks** help manage component behavior.
+- **React Hook Form** simplifies complex form management.
+- **ASP.NET Core Web API** processes submitted information.
+- **Database** persists business records.
+
+Don't just learn how to create input fields. Learn how information travels through the application.
+
+**Fundamentals before frameworks. Architecture before implementation.**
+

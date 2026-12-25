@@ -1,224 +1,468 @@
-##  “Props are Like Instructions Given to a Worker”
+# **Transflower Learning – TAP Session Notes**
 
-Imagine you run a **software factory**.
+## **React Props – Communication Between Parent and Child Components**
 
-* You (Parent Component) are the **Manager**
-* Workers (Child Components) do specific jobs
-* Every worker is **skilled but generic**
-* To do the job properly, they need **instructions**
+**By Ravi Tambade – Chief Mentor, Transflower Learning**
 
-👉 **Those instructions are called PROPS**
+### **Learning objective**
 
-The worker **does not decide** what to do.
-The manager **tells them what to do**.
+Understand how React components communicate, share data, receive instructions, handle events and become reusable through Props.
 
-## 🧠 Fundamental Rule of Props (Golden Rule)
+## **1. Props are like instructions given to a worker**
 
-> **Data flows DOWN the component tree**
+Imagine that you are managing a software factory.
 
-* Parent ➡ Child ✅
-* Child ➡ Parent ❌ (directly)
+- Parent Component = Manager
+- Child Component = Worker
+- Props = Instructions given to the worker
 
-This is called **unidirectional data flow**.
+The manager assigns work. The worker performs that work based on the instructions.
 
-## 1️⃣ Passing Data – “Manager Gives Information”
+For example:
 
-### Story
+```plaintext
+                 Manager
+            (Parent Component)
+                    |
+              Instructions
+                 (Props)
+                    |
+          +---------+---------+
+          |         |         |
+          v         v         v
+        Worker 1  Worker 2  Worker 3
+        (Child)   (Child)   (Child)
+```
 
-The manager says:
+In React, the parent component passes data to its child components through props.
 
-> “Display this message on the notice board.”
+## **2. Golden rule – Unidirectional data flow**
 
-```jsx
+Parent → Child
+
+React follows one-way data flow.
+
+```plaintext
+       Parent Component
+              |
+              | Props
+              v
+       Child Component
+```
+
+- Parent owns the data.
+- Child receives the data.
+- Props are read-only.
+- Child should not directly modify the parent's props.
+
+**Mentor insight:** Data flows downward. Events can communicate upward through callback functions.
+
+## **3. Passing data – Manager gives information**
+
+The manager wants the worker to display a message.
+
+```typescript
 function ParentComponent() {
-  const message = "Hello from parent!";
-  return <ChildComponent text={message} />;
+
+  const message = "Hello from Parent!";
+
+  return (<ChildComponent text={message} />);
 }
 
 function ChildComponent({ text }) {
-  return <p>{text}</p>;
+
+  return ( <p>{text}</p> );
 }
 ```
 
-### Mentor Insight
+What happens?
 
-* Parent **owns the data**
-* Child **only displays it**
-* Child **cannot modify it**
+1. Parent creates a variable called `message`.
+2. Parent passes it using the `text` prop.
+3. Child receives the value.
+4. Child displays it.
 
-📌 Props are **read-only**.
+The child does not need to know where the message originated.
 
-## 2️⃣ Configuring Components – “Same Worker, Different Instructions”
+## **4. Configuring components – One worker, different instructions**
 
-Think of a **Button Worker**.
+Consider a reusable Button component.
 
-You don’t create:
+Instead of creating separate components for Login, Save and Delete, create one generic component.
 
-* LoginButton
-* SaveButton
-* DeleteButton
+```typescript
+type ButtonProps = { label: string; onClick: () => void;};
 
-You create **one Button** and change its behavior using props.
+function Button({ label, onClick }: ButtonProps) {
 
-```jsx
-function Button({ label, onClick }) {
-  return <button onClick={onClick}>{label}</button>;
+  return (
+    <button onClick={onClick}>
+      {label}
+    </button>
+  );
 }
 ```
 
 Usage:
 
-```jsx
-<Button label="Save" onClick={saveData} />
-<Button label="Delete" onClick={deleteData} />
+```typescript
+function App() {
+
+  const saveData = () => { alert("Data saved");  };
+
+  const deleteData = () => {alert("Data deleted");};
+
+  return (
+    <>
+      <Button label="Save" onClick={saveData} />
+
+      <Button label="Delete" onClick={deleteData} />
+    </>
+  );
+}
 ```
 
-### Mentor Insight
+**One component, multiple configurations**
 
-> Components should be **generic**, props make them **specific**.
+**Button component**
 
-## 3️⃣ Handling Events – “Child Reports Back to Manager”
+Reusable
 
-Now an important concept.
+**Save**
 
-* Child **cannot change parent state**
-* But child can **inform** the parent
+label + saveData
 
-How?
+**Delete**
 
-👉 By calling a **function passed as a prop**
+label + deleteData
 
-```jsx
+**Mentor insight:** Components should be generic. Props make them specific.
+
+## **5. Callback props – Child reports back to manager**
+
+A common student question:
+
+"If data flows from parent to child, how can a child communicate with its parent?"
+
+The answer is callback functions.
+
+The parent passes a function to the child. The child invokes that function when an event occurs.
+
+```typescript
 function ParentComponent() {
-  const handleClick = () => {
-    alert("Button clicked!");
-  };
 
-  return <Button onClick={handleClick} />;
+  const handleClick = () => { alert("Button clicked!"); };
+
+  return ( <Button onClick={handleClick} /> );
 }
 ```
 
-```jsx
-function Button({ onClick }) {
-  return <button onClick={onClick}>Click me</button>;
+Child component:
+
+```typescript
+type ButtonProps = { onClick: () => void; };
+
+function Button({ onClick }: ButtonProps) {
+
+  return (
+    <button onClick={onClick}>
+      Click Me
+    </button>
+  );
 }
 ```
 
-### Mentor Explanation
+### **How does the communication happen?**
 
-* Parent gives child a **walkie-talkie**
-* Child presses the button
-* Parent hears the message
+```plaintext
+       Parent Component
+              |
+              | Passes callback function
+              v
+       Child Component
+              |
+              | User clicks button
+              v
+       Calls onClick()
+              |
+              v
+       Parent function executes
+```
 
-📌 This is called **callback via props**
+The child does not directly modify parent state. It requests an action by invoking the callback supplied by the parent.
 
----
+## **6. Real-world example – Child updates parent state**
 
-## 4️⃣ Reusability – “One Blueprint, Many Buildings”
+This is an important practical exercise.
 
-```jsx
-function Greeting({ name }) {
-  return <h1>Hello, {name}!</h1>;
+```typescript
+import { useState } from "react";
+
+function ParentComponent() {
+
+  const [count, setCount] = useState(0);
+
+  const increment = () => { setCount(count + 1); };
+
+  return (
+    <>
+      <h2>Parent Count: {count}</h2>
+
+      <ChildComponent onIncrement={increment} />
+    </>
+  );
+}
+
+type ChildProps = { onIncrement: () => void; };
+
+function ChildComponent({ onIncrement }: ChildProps) {
+
+  return (
+    <button onClick={onIncrement}>
+      Increment Parent Count
+    </button>
+  );
 }
 ```
 
-```jsx
+**Observe:** State belongs to the parent. The child receives a function and invokes it. The parent updates its own state, causing React to render the updated UI.
+
+## **7. Reusability – One blueprint, many buildings**
+
+A Greeting component can display different names.
+
+```typescript
+type GreetingProps = { name: string; };
+
+function Greeting({ name }: GreetingProps) {
+  return <h2>Hello, {name}!</h2>;
+}
+```
+
+Usage:
+
+```typescript
 <Greeting name="Alice" />
 <Greeting name="Bob" />
+<Greeting name="Ravi" />
 ```
 
-### Mentor Insight
+The component remains the same. Only its input changes.
 
-> Props turn components into **templates**, not hard-coded blocks.
+## **8. Default props – Fallback instructions**
 
----
+What happens when a parent does not pass a value?
 
-## 5️⃣ Default Props – “Fallback Instructions”
+Use a default value through JavaScript destructuring.
 
-Sometimes the manager forgets to give instructions.
+```typescript
+type GreetingProps = { name?: string; };
 
-```jsx
-function Greeting({ name = "Guest" }) {
-  return <h1>Hello, {name}!</h1>;
+function Greeting({name = "Guest" }: GreetingProps) {
+
+  return <h2>Hello, {name}!</h2>;
 }
 ```
 
-🧠 Mentor Tip:
+Usage:
 
-> Always assume **someone will forget to pass props**.
+```typescript
+<Greeting name="Ravi" />
+<Greeting />
+```
 
+Output:
 
-## 6️⃣ Prop Types – “Quality Check at Factory Gate”
+```plaintext
+Hello, Ravi!
+Hello, Guest!
+```
 
-In real-world projects:
+## **9. PropTypes and TypeScript – Quality check**
 
-* Wrong data causes bugs
-* Bugs reach production 😬
+Props must follow an expected structure.
 
-```jsx
-Greeting.propTypes = {
-  name: PropTypes.string
+Your source material demonstrates runtime validation using PropTypes:
+
+```javascript
+import PropTypes from "prop-types";
+
+Greeting.propTypes = { name: PropTypes.string };
+```
+
+In a TypeScript React application, interfaces and types provide compile-time checking:
+
+```typescript
+
+type ProductProps = {
+  id: number;
+  name: string;
+  price: number;
 };
-```
 
-### Mentor Insight
+function ProductCard({ id,name,price}: ProductProps) {
 
-> PropTypes act like **entry validation** in enterprise systems.
-
----
-
-## 7️⃣ `children` – “Component as a Container”
-
-Sometimes a component doesn’t care **what** content comes inside.
-
-```jsx
-function Wrapper({ children }) {
-  return <div className="wrapper">{children}</div>;
+  return (
+    <div>
+      <h3>{name}</h3>
+      <p>Product ID: {id}</p>
+      <p>Price: ₹{price}</p>
+    </div>
+  );
 }
 ```
 
-```jsx
+**Mentor insight:** PropTypes validate values at runtime. TypeScript checks types during development. They solve related but different problems.
+
+## **10. Children props – Component as a container**
+
+Sometimes a component does not care what content is placed inside it.
+
+```typescript
+import type { ReactNode } from "react";
+
+type WrapperProps = { children: ReactNode;};
+
+function Wrapper({ children }: WrapperProps) {
+
+  return (
+    <div className="wrapper">
+      {children}
+    </div>
+  );
+}
+```
+
+Usage:
+
+```typescript
 <Wrapper>
-  <h1>Hello</h1>
-  <p>Welcome to React</p>
+  <h1>Welcome to Transflower</h1>
+  <p>Learn, Apply and Deploy.</p>
 </Wrapper>
 ```
 
-### Mentor Analogy
+The Wrapper component provides the container. The parent decides what content goes inside.
 
-* Wrapper is a **box**
-* `children` are **items inside**
-* Box doesn’t know what items are inside
+## **11. Props vs State**
 
+| Concept      | Props                  | State                       |
+| ------------ | ---------------------- | --------------------------- |
+| Owned by     | Parent                 | Component managing it       |
+| Purpose      | Pass information       | Manage changing data        |
+| Modification | Read-only for receiver | Updated using state setters |
+| Direction    | Parent to child        | Local to its owner          |
+| Example      | Product name           | Cart quantity               |
 
+## **12. TAP practical lab – Product Catalog**
 
-## 🧠 Props vs State (Quick Mentor Contrast)
+Build a reusable Product Catalog using React and TypeScript.
 
-| Concept    | Props          | State            |
-| ---------- | -------------- | ---------------- |
-| Owned by   | Parent         | Component itself |
-| Mutability | Read-only      | Mutable          |
-| Purpose    | Configuration  | Behavior & data  |
-| Direction  | Parent ➡ Child | Internal         |
+**Product interface**
 
+```typescript
 
-## 🧠 Final Mentor Summary
+type Product = {
+  id: number;
+  name: string;
+  price: number;
+};
+```
 
-> Props are **how components talk**,
-> but only in a **disciplined, controlled way**.
+**ProductCard component**
 
-They help you:
+```typescript
+type ProductCardProps = {product: Product; onAddToCart: (id: number) => void;};
 
-* Separate **logic from presentation**
-* Build **reusable components**
-* Maintain **clean architecture**
-* Think like a **system designer**, not a coder
+function ProductCard({product,onAddToCart }: ProductCardProps) {
 
-## 🌱 Mentor Advice to Learners
+  return (
+    <div>
+      <h3>{product.name}</h3>
 
-Before writing a component, ask:
+      <p>Price: ₹{product.price}</p>
 
-1. What data should it receive?
-2. What actions should it report?
-3. Can this be reused with different props?
+      <button onClick={() => onAddToCart(product.id)}> Add to Cart </button>
+    </div>
+  );
+}
+```
 
+**Parent component**
+
+```typescript
+function ProductList() {
+
+  const products: Product[] = [
+    { id: 1, name: "Laptop", price: 55000 },
+    { id: 2, name: "Mobile", price: 25000 },
+    { id: 3, name: "Keyboard", price: 1500 }
+  ];
+
+  const handleAddToCart = (id: number) => {
+    alert(`Product ${id} added to cart`);
+  };
+
+  return (
+    <>
+      <h2>Product Catalog</h2>
+
+      {products.map(product => (
+        <ProductCard key={product.id} product={product} onAddToCart={handleAddToCart} />
+      ))}
+    </>
+  );
+}
+```
+
+### **Architecture flow**
+
+```plaintext
+          ProductList
+          (Parent)
+              |
+              | product
+              | onAddToCart
+              |
+       +------+------+
+       |      |      |
+       v      v      v
+     Card 1  Card 2  Card 3
+       |      |      |
+       +------+------+
+              |
+         Add to Cart
+              |
+              v
+       Parent Callback
+              |
+              v
+        Update Cart
+```
+
+## **13. Student assessment**
+
+Ask students to explain these concepts without looking at the code:
+
+1. Why are props read-only?
+2. How does a child communicate with a parent?
+3. What is the difference between a prop and state?
+4. Why should we create reusable components?
+5. What is the purpose of `children`?
+6. Why do we need the `key` prop when rendering lists?
+7. How does TypeScript help validate component inputs?
+
+## **Final mentor message**
+
+> Props are not just a mechanism for passing values. They are a component communication contract.
+>
+> A well-designed component should clearly define what information it needs, what actions it can report, and what responsibilities it owns.
+
+Before creating any React component, ask:
+
+- What data should this component receive?
+- What actions should it communicate?
+- Can I reuse this component elsewhere?
+- Does it own state, or should the parent own it?
+
+**Remember:** Good React architecture begins with good component boundaries.
