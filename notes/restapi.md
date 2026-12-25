@@ -1,463 +1,654 @@
-# Invoking a REST API
+# **TAP Classroom Notes: Invoking REST APIs from React**
 
-Invoking a REST API from a React application is a common task. You typically want to fetch data from an API when a component mounts or in response to user actions. React provides several ways to handle API requests, and you can use libraries like `axios` or the built-in `fetch` API. Here's a step-by-step guide on how to handle API requests in React:
+**Topic:** React + TypeScript + REST API Integration
 
-### 1. Using the Fetch API
+**Learning objective:** Understand how a React application communicates with backend REST APIs, retrieves data, handles asynchronous operations, and displays the results.
 
-The Fetch API is built into modern browsers and provides a simple way to make HTTP requests.
+These notes follow the uploaded classroom material, with TypeScript examples and practical improvements for the current React learning journey.
 
-#### Example: Fetch Data on Component Mount
+## **1. The story: React application as a customer**
 
-**Component (`DataFetcher.js`)**
+Imagine a Transflower Retail Store. A customer visits the store and asks the receptionist:
 
-```javascript
-import React, { useState, useEffect } from 'react';
+"Show me all available products."
 
-const DataFetcher = () => {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+The receptionist contacts the inventory department, gets the product details and displays them to the customer.
 
-  useEffect(() => {
-    // Define an async function to fetch data
-    const fetchData = async () => {
-      try {
-        const response = await fetch('https://api.example.com/data');
-        if (!response.ok) {
-          throw new Error('Network response was not ok');
+A React application works similarly.
+
+- React component = Customer-facing interface.
+- REST API = Communication channel.
+- ASP.NET Core Web API = Backend department.
+- Database = Permanent storage.
+
+**React to REST API communication**
+
+```plaintext
+     React Component
+            |
+            | HTTP Request
+            v
+       REST API
+            |
+            v
+     ASP.NET Core
+            |
+            v
+        Database
+            |
+            v
+      JSON Response
+            |
+            v
+     React Component
+            |
+            v
+       UI Rendering
+```
+
+## **2. What is a REST API?**
+
+REST stands for Representational State Transfer.
+
+A REST API allows different applications to communicate through HTTP.
+
+For example:
+
+| HTTP Method | Purpose          | Example              |
+| ----------- | ---------------- | -------------------- |
+| GET         | Retrieve data    | Get all products     |
+| POST        | Create data      | Add a product        |
+| PUT         | Update data      | Update product       |
+| PATCH       | Partially update | Change product price |
+| DELETE      | Delete data      | Remove a product     |
+
+Example API endpoints:
+
+```plaintext
+GET     /api/products
+GET     /api/products/101
+POST    /api/products
+PUT     /api/products/101
+DELETE  /api/products/101
+```
+
+The server typically exchanges JSON data with the React application.
+
+## **3. Invoking REST APIs using Fetch API**
+
+The browser provides a built-in API called `fetch()`.
+
+It allows JavaScript and TypeScript applications to send HTTP requests.
+
+### **Basic example**
+
+```typescript
+const response = await fetch("https://api.example.com/products");
+const products = await response.json();
+console.log(products);
+```
+
+Understand the execution:
+
+1. `fetch()` sends an HTTP request.
+2. The server processes the request.
+3. The server sends an HTTP response.
+4. `response.json()` reads and parses the response body.
+5. The resulting JavaScript object or array can be used by React.
+
+**Important:** `fetch()` returns a Promise. It does not automatically reject when the server returns HTTP 404 or 500. Always check `response.ok`.
+
+## **4. Fetching data when a component mounts**
+
+Suppose we want to display products when the React application starts.
+
+First, define a TypeScript model.
+
+```typescript
+export interface Product {
+    id: number;
+    name: string;
+    price: number;
+}
+```
+
+Now create a component.
+
+**ProductList.tsx**
+
+```typescript
+import { useEffect, useState } from "react";
+import type { Product } from "./Product";
+
+function ProductList() {
+
+    const [products, setProducts] = useState<Product[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] =useState<string | null>(null);
+
+    useEffect(() => {
+
+        async function fetchProducts() {
+
+            try {
+                const response = await fetch("https://localhost:7001/api/products");
+                if (!response.ok) {
+                    throw new Error(`HTTP Error: ${response.status}` );
+                }
+                const data: Product[] = await response.json();
+                setProducts(data);
+            }
+            catch (err) {
+                setError(err instanceof Error ? err.message : "Something went wrong" );
+            }
+            finally {   setLoading(false); }
         }
-        const result = await response.json();
-        setData(result);
-      } catch (error) {
-        setError(error.message);
-      } finally {
-        setLoading(false);
-      }
-    };
 
-    fetchData();
-  }, []); // Empty dependency array means this effect runs once on mount
+        fetchProducts();
+    }, []);
 
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
-  if (!data) return <p>No data found</p>;
+    if (loading) { return <h3>Loading products...</h3>;  }
 
-  return (
-    <div>
-      <h1>Data</h1>
-      <pre>{JSON.stringify(data, null, 2)}</pre>
-    </div>
-  );
-};
+    if (error) { return <p>Error: {error}</p>; }
 
-export default DataFetcher;
-```
-
-**Explanation:**
-
-- **State Management**: Use `useState` to manage `data`, `loading`, and `error` states.
-- **Effect Hook**: Use `useEffect` to perform the API request when the component mounts.
-- **Async/Await**: Use async functions within `useEffect` for cleaner async handling.
-- **Error Handling**: Check if the response is ok and handle errors.
-
-### 2. Using Axios
-
-`axios` is a popular HTTP client library that makes it easier to work with HTTP requests and responses.
-
-#### Install Axios
-
-```bash
-npm install axios
-```
-
-#### Example: Fetch Data with Axios
-
-**Component (`DataFetcherAxios.js`)**
-
-```javascript
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-
-const DataFetcherAxios = () => {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    // Define an async function to fetch data
-    const fetchData = async () => {
-      try {
-        const response = await axios.get('https://api.example.com/data');
-        setData(response.data);
-      } catch (error) {
-        setError(error.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []); // Empty dependency array means this effect runs once on mount
-
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
-  if (!data) return <p>No data found</p>;
-
-  return (
-    <div>
-      <h1>Data</h1>
-      <pre>{JSON.stringify(data, null, 2)}</pre>
-    </div>
-  );
-};
-
-export default DataFetcherAxios;
-```
-
-**Explanation:**
-
-- **Axios**: Replace `fetch` with `axios.get` to fetch data.
-- **Handling Response**: Axios wraps the response in a `data` property.
-
-### 3. Handling User Actions
-
-You can also fetch data based on user actions, like button clicks.
-
-**Component (`DataFetcherOnClick.js`)**
-
-```javascript
-import React, { useState } from 'react';
-import axios from 'axios';
-
-const DataFetcherOnClick = () => {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const response = await axios.get('https://api.example.com/data');
-      setData(response.data);
-    } catch (error) {
-      setError(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div>
-      <button onClick={fetchData}>Fetch Data</button>
-      {loading && <p>Loading...</p>}
-      {error && <p>Error: {error}</p>}
-      {data && (
+    return (
         <div>
-          <h1>Data</h1>
-          <pre>{JSON.stringify(data, null, 2)}</pre>
+            <h2>Product Catalog</h2>
+
+            {
+              products.map(product => (
+                <div key={product.id}>
+                    <h3>{product.name}</h3>
+                    <p>Price: ₹{product.price}</p>
+                </div>
+            ))}
         </div>
-      )}
-    </div>
-  );
-};
+    );
+}
 
-export default DataFetcherOnClick;
+export default ProductList;
 ```
 
-**Explanation:**
+### **Understand the React Hooks**
 
-- **Button Click**: Trigger the `fetchData` function when the button is clicked.
-- **Loading/Error States**: Manage loading and error states similarly to the previous examples.
+| Hook        | Responsibility                                    |
+| ----------- | ------------------------------------------------- |
+| useState    | Maintain component data                           |
+| useEffect   | Synchronize with external systems, such as an API |
+| setProducts | Update product state                              |
+| setLoading  | Update loading state                              |
+| setError    | Update error state                                |
 
-### 4. Using Environment Variables
+Why do we use `useEffect`?
 
-If your API URL or key is sensitive, use environment variables.
+Because retrieving products is an external operation. We want to synchronize our component with the API when the component is mounted.
 
-**Setup:**
+The empty dependency array means the effect is scheduled after the initial mount. In development Strict Mode, React may perform an additional setup and cleanup cycle.
 
-1. Create a `.env` file in the root of your project:
+## **5. Fetch API vs Axios**
 
-   ```env
-   REACT_APP_API_URL=https://api.example.com/data
-   ```
+The uploaded notes demonstrate two approaches.
 
-2. Access the environment variable in your component:
+**Fetch API**
 
-   ```javascript
-   // Using environment variables
-   const API_URL = process.env.REACT_APP_API_URL;
+Built in
 
-   const fetchData = async () => {
-     try {
-       const response = await axios.get(API_URL);
-       setData(response.data);
-     } catch (error) {
-       setError(error.message);
-     } finally {
-       setLoading(false);
-     }
-   };
-   ```
+- No installation required.
+- Native browser support.
+- Manual HTTP error checking.
+- Supports AbortController.
 
+**Axios**
 
-Fetching data from multiple REST APIs in a React application can be approached in several ways, depending on your requirements. Here’s a step-by-step guide to handle this:
+External library
 
-### 1. Basic Setup
+- Requires installation.
+- Automatic JSON transformation.
+- Rejects on non-2xx HTTP responses by default.
+- Supports interceptors.
 
-First, ensure you have a React application set up. You can create one using Create React App if you haven't already:
-
-```bash
-npx create-react-app my-app
-cd my-app
-npm start
-```
-
-### 2. Installing Axios (Optional but Recommended)
-
-While you can use the native `fetch` API, many developers prefer Axios for its simplicity and additional features. Install it with:
+Install Axios:
 
 ```bash
 npm install axios
 ```
 
-### 3. Fetching Data from Multiple APIs
+Example:
 
-Here's an example of how to fetch data from multiple APIs and handle it in a React component.
+```typescript
+import axios from "axios";
+import type { Product } from "./Product";
 
-#### Example: Fetching Data Using Axios
+async function getProducts(): Promise<Product[]> {
 
-1. **Create a Component**
-
-Create a new file `DataFetcher.js` in your `src` directory:
-
-```jsx
-// src/DataFetcher.js
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-
-const DataFetcher = () => {
-  const [data1, setData1] = useState(null);
-  const [data2, setData2] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    // Define the API endpoints
-    const apiUrl1 = 'https://api.example.com/data1';
-    const apiUrl2 = 'https://api.example.com/data2';
-
-    // Fetch data from both APIs
-    const fetchData = async () => {
-      try {
-        const [response1, response2] = await Promise.all([
-          axios.get(apiUrl1),
-          axios.get(apiUrl2)
-        ]);
-
-        setData1(response1.data);
-        setData2(response2.data);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []); // Empty dependency array means this runs once after the initial render
-
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
-
-  return (
-    <div>
-      <h1>Data from API 1:</h1>
-      <pre>{JSON.stringify(data1, null, 2)}</pre>
-      <h1>Data from API 2:</h1>
-      <pre>{JSON.stringify(data2, null, 2)}</pre>
-    </div>
-  );
-};
-
-export default DataFetcher;
+    const response = await axios.get<Product[]>("https://localhost:7001/api/products");
+    return response.data;
+}
 ```
 
-2. **Use the Component**
+Notice the difference:
 
-In your `App.js`, import and use the `DataFetcher` component:
+```typescript
+// Fetch
+const response = await fetch(url);
+const data = await response.json();
 
-```jsx
-// src/App.js
-import React from 'react';
-import DataFetcher from './DataFetcher';
-
-const App = () => {
-  return (
-    <div className="App">
-      <h1>My React App</h1>
-      <DataFetcher />
-    </div>
-  );
-};
-
-export default App;
+// Axios
+const response = await axios.get(url);
+const data = response.data;
 ```
 
-### 4. Explanation
+## **6. Fetching data based on a user action**
 
-- **useEffect Hook:** This hook is used to perform side effects like fetching data. The empty dependency array (`[]`) ensures that the effect runs only once when the component mounts.
-- **Promise.all:** This method allows you to execute multiple asynchronous operations in parallel. It waits for all of the promises to resolve and returns an array of results.
-- **Error Handling:** Always include error handling to manage any issues that arise during the data fetching process.
+Not every API call needs to happen when the component mounts.
 
-### 5. Advanced Considerations
+Imagine a button:
 
-- **Data Transformation:** Sometimes you might need to transform or combine data from multiple sources before rendering. You can do this in the `fetchData` function.
-- **Loading States:** Depending on your design, you might want to show different loading indicators or manage multiple loading states if needed.
-- **Custom Hooks:** For more complex data fetching scenarios or to reuse logic, consider creating custom hooks.
+**Fetch Products**
 
-By following these steps, you can efficiently manage and display data from multiple REST APIs in your React application.
+When the user clicks it, the application invokes the REST API.
 
+```typescript
+import { useState } from "react";
+import type { Product } from "./Product";
 
-# Combining Data from Multiple Sources
+function ProductFetcher() {
 
+    const [products, setProducts] =useState<Product[]>([]);
 
-Transforming or combining data from multiple sources before rendering is a common task in React applications. Here's a practical example to demonstrate how you can achieve this. 
+    const [loading, setLoading] =   useState(false);
 
-In this example, we'll:
+    const [error, setError] =  useState<string | null>(null);
 
-1. Fetch data from two different APIs.
-2. Combine the data in a meaningful way.
-3. Render the transformed data.
+    async function fetchProducts() {
+        setLoading(true);
+        setError(null);
 
-### Example Scenario
+        try {
 
-Let's say you have two APIs:
+            const response = await fetch("https://localhost:7001/api/products");
 
-1. **API 1:** Provides user information.
-2. **API 2:** Provides user posts.
+            if (!response.ok) {
+                throw new Error(`HTTP Error: ${response.status}` );
+            }
 
-You want to combine this data to display a list of users along with their posts.
+            const data: Product[] = await response.json();
+            setProducts(data);
 
-### Step-by-Step Solution
+        }
+        catch (err) {
+            setError(err instanceof Error  ? err.message : "Unable to retrieve products");
+        }
+        finally {
+            setLoading(false);
+        }
+    }
 
-#### 1. Setup
+    return (
+        <div>
 
-First, ensure you have Axios installed. If not, install it:
+            <h2>Product Fetcher</h2>
+            <button onClick={fetchProducts} disabled={loading} > {loading ? "Fetching..." : "Fetch Products"} </button>
 
-```bash
-npm install axios
-```
+            {error && <p>{error}</p>}
 
-#### 2. Create the Component
-
-Create a new file `UserPosts.js` in your `src` directory:
-
-```jsx
-// src/UserPosts.js
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-
-const UserPosts = () => {
-  const [users, setUsers] = useState([]);
-  const [posts, setPosts] = useState([]);
-  const [combinedData, setCombinedData] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        // Fetch users and posts concurrently
-        const [usersResponse, postsResponse] = await Promise.all([
-          axios.get('https://jsonplaceholder.typicode.com/users'),
-          axios.get('https://jsonplaceholder.typicode.com/posts')
-        ]);
-
-        setUsers(usersResponse.data);
-        setPosts(postsResponse.data);
-
-        // Combine the data
-        const combined = usersResponse.data.map(user => ({
-          ...user,
-          posts: postsResponse.data.filter(post => post.userId === user.id)
-        }));
-
-        setCombinedData(combined);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
-
-  return (
-    <div>
-      <h1>User Posts</h1>
-      {combinedData.map(user => (
-        <div key={user.id} style={{ marginBottom: '20px' }}>
-          <h2>{user.name}</h2>
-          <h3>Posts:</h3>
-          {user.posts.length > 0 ? (
-            <ul>
-              {user.posts.map(post => (
-                <li key={post.id}>
-                  <h4>{post.title}</h4>
-                  <p>{post.body}</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>No posts available</p>
-          )}
+            {
+              products.map(product => (
+                <p key={product.id}>
+                    {product.name} - ₹{product.price}
+                </p>
+              ))
+            }
         </div>
-      ))}
-    </div>
-  );
-};
+    );
+}
 
-export default UserPosts;
+export default ProductFetcher;
 ```
 
-#### 3. Use the Component
+**Mentor's observation:** An API request triggered by a user action belongs in the event handler. An API request used to synchronize component data with an external system can belong in an effect.
 
-In your `App.js`, import and use the `UserPosts` component:
+## **7. Fetching multiple REST APIs**
 
-```jsx
-// src/App.js
-import React from 'react';
-import UserPosts from './UserPosts';
+Now consider a Student Management Portal. The dashboard needs:
 
-const App = () => {
-  return (
-    <div className="App">
-      <h1>My React App</h1>
-      <UserPosts />
-    </div>
-  );
-};
+- Student profile.
+- Course information.
+- Attendance information.
 
-export default App;
+These are three independent API requests. We can execute them sequentially or concurrently.
+
+### **Sequential execution**
+
+```typescript
+const studentResponse = await fetch("/api/students/101");
+
+const student = await studentResponse.json();
+
+const courseResponse = await fetch("/api/courses");
+
+const courses = await courseResponse.json();
+
+const attendanceResponse =await fetch("/api/attendance/101");
+
+const attendance = await attendanceResponse.json();
 ```
 
-### Explanation
+Each request waits for the previous one.
 
-- **Data Fetching:** Using `Promise.all` allows you to fetch user data and post data concurrently, which is more efficient than fetching them sequentially.
-- **Data Transformation:** After fetching the data, we map over the users and attach their posts by filtering the posts array where the `userId` matches the user's ID.
-- **Rendering:** We render each user with their associated posts. If a user has no posts, we display a message indicating that.
+### **Parallel execution using Promise.all()**
 
-### Conclusion
+```typescript
+const [ studentResponse, courseResponse, attendanceResponse] = await Promise.all([
+    fetch("/api/students/101"),
+    fetch("/api/courses"),
+    fetch("/api/attendance/101")
+]);
+```
 
-Using React to invoke REST APIs involves:
+Then process the responses:
 
-- **Fetching Data**: Use `fetch` or `axios` to make HTTP requests.
-- **Managing State**: Track loading, data, and error states.
-- **Handling Actions**: Fetch data in response to component lifecycle events or user actions.
-- **Environment Variables**: Store sensitive data securely.
+```typescript
+if ( !studentResponse.ok || !courseResponse.ok || !attendanceResponse.ok) {
+    throw new Error("One or more API requests failed");
+}
 
-Each approach (fetch, axios) has its advantages, and the choice depends on your project’s needs and preferences. For most scenarios, either method will work effectively for handling REST API interactions in React.
+const [ student,courses, attendance] = await Promise.all([
+    studentResponse.json(),
+    courseResponse.json(),
+    attendanceResponse.json()]);
+```
+
+The advantage is that independent requests can be started together.
+
+**Sequential vs parallel**
+
+```plaintext
+SEQUENTIAL
+Student API  ──────>
+                     Course API ──────>
+                                        Attendance API ──────>
+
+PARALLEL
+Student API     ──────>
+Course API      ──────>
+Attendance API  ──────>
+```
+
+Illustrative timing: actual network and server response times vary.
+
+Remember:
+
+- `Promise.all()` rejects if one of its promises rejects.
+- It preserves the input order of successful results.
+- It does not automatically cancel other requests.
+- For independent operations where individual failures should not block the others, consider `Promise.allSettled()`.
+
+## **8. Combining data from multiple sources**
+
+This is an important real-world development problem.
+
+Suppose we have two APIs.
+
+**API 1 – Users**
+
+```json
+[
+  { "id": 1,"name": "Amit" },
+  { "id": 2, "name": "Sneha"}
+]
+```
+
+**API 2 – Posts**
+
+```json
+[
+  { "id": 101,  "userId": 1,  "title": "Learning React" },
+  { "id": 102,  "userId": 1,  "title": "Learning TypeScript"},
+  { "id": 103,  "userId": 2,  "title": "Learning ASP.NET Core"}
+]
+```
+
+Our requirement:
+
+Display users along with their posts.
+
+### **TypeScript models**
+
+```typescript
+interface User {
+    id: number;
+    name: string;
+}
+
+interface Post {
+    id: number;
+    userId: number;
+    title: string;
+}
+
+interface UserWithPosts extends User {
+    posts: Post[];
+}
+```
+
+### **Combining the data**
+
+```typescript
+const users: User[] = await usersResponse.json();
+const posts: Post[] = await postsResponse.json();
+
+const combinedData: UserWithPosts[] =
+    users.map(user => ({
+        ...user,
+        posts: posts.filter(
+            post => post.userId === user.id
+        )
+
+    }));
+```
+
+### **Understand the logic**
+
+```plaintext
+Users
+  |
+  +-- Amit (ID: 1)
+  |       |
+  |       +-- Learning React
+  |       +-- Learning TypeScript
+  |
+  +-- Sneha (ID: 2)
+          |
+          +-- Learning ASP.NET Core
+```
+
+The `map()` method creates a new collection. The `filter()` method finds the posts belonging to each user. The spread operator `...user` copies the existing user properties into the new object.
+
+**Engineering observation:** For large datasets, repeatedly filtering all posts for every user can be expensive. A lookup map indexed by `userId` can make data combination more efficient.
+
+## **9. Environment variables**
+
+The uploaded notes introduce environment variables for API URLs. For a modern Vite + React + TypeScript project, use:
+
+**.env**
+
+```env
+VITE_API_URL=https://localhost:7001/api
+```
+
+Access it using:
+
+```typescript
+const API_URL = import.meta.env.VITE_API_URL;
+```
+
+Important security rule:
+
+Environment variables prefixed with `VITE_` are exposed to the browser bundle.
+
+Therefore:
+
+- API base URLs can be stored there.
+- Public configuration can be stored there.
+- Private API keys, database passwords and server secrets must never be placed there.
+
+## **10. Recommended React project architecture**
+
+As the application grows, avoid writing every API request directly inside components.
+
+Separate the responsibilities.
+
+```plaintext
+src/
+│
+├── models/
+│   ├── Product.ts
+│   ├── User.ts
+│   └── Post.ts
+│
+├── services/
+│   ├── ProductService.ts
+│   ├── UserService.ts
+│   └── PostService.ts
+│
+├── components/
+│   ├── ProductList.tsx
+│   ├── UserList.tsx
+│   └── UserPosts.tsx
+│
+├── App.tsx
+└── main.tsx
+```
+
+The communication flow:
+
+```plaintext
+      ProductList.tsx
+              |
+              v
+      ProductService.ts
+              |
+              v
+          fetch()
+              |
+              v
+      ASP.NET Core Web API
+              |
+              v
+           Database
+```
+
+This structure connects directly to the SOLID principles we just studied:
+
+- Components handle UI responsibilities.
+- Services handle API communication.
+- Models describe data contracts.
+- Backend services handle business rules and persistence.
+
+## **11. TAP Practical Assignment – Student Dashboard**
+
+Hands-on lab
+
+Build a Student Dashboard that retrieves data from three REST API endpoints.
+
+| Endpoint          | Purpose                |
+| ----------------- | ---------------------- |
+| `/api/students`   | Student information    |
+| `/api/courses`    | Course information     |
+| `/api/attendance` | Attendance information |
+
+**Requirements:**
+
+1. Create TypeScript interfaces for Student, Course and Attendance.
+2. Create three separate service modules.
+3. Retrieve the three datasets using `Promise.all()`.
+4. Display loading and error messages.
+5. Combine student information with attendance and course data.
+6. Display the dashboard using reusable React components.
+7. Add a Refresh button to retrieve the latest data.
+8. Handle an API failure gracefully.
+
+### **Assessment checklist**
+
+- Understand HTTP GET.
+- Understand JSON responses.
+- Use Fetch API.
+- Use async/await.
+- Use useEffect correctly.
+- Handle loading and errors.
+- Use Promise.all.
+- Combine data using map and filter.
+- Separate components and services.
+- Test using browser developer tools.
+
+## **12. Quick knowledge check**
+
+**1. Which browser API can invoke a REST endpoint without installing an external library?**
+
+Axios
+
+Fetch API
+
+React Router
+
+TypeScript interface
+
+
+
+**2. What does response.ok indicate?**
+
+The response has a successful HTTP status
+
+The JSON body is always valid
+
+The server has stored the data
+
+The request was sent in parallel
+
+
+
+**3. Which method starts independent Promise-based operations and waits for all to fulfill?**
+
+Promise.race()
+
+Promise.reject()
+
+Promise.all()
+
+Promise.resolve()
+
+
+
+**4. Where should an API request triggered by a button click normally be initiated?**
+
+Inside the button event handler
+
+Inside the TypeScript interface
+
+Inside the CSS file
+
+Inside the component's JSX expression
+
+
+
+Check answers
+
+## **Mentor's closing message**
+
+Students,
+
+A React application is not just a collection of components.
+
+It is a system that communicates with external services, exchanges data, manages asynchronous operations and presents information to users.
+
+Understand the complete journey:
+
+**Component → Service → HTTP Request → REST API → Database → JSON Response → React State → UI**
+
+Do not just learn how to call an API.
+
+Learn how data travels through a software system.
+
+> AI can generate a fetch statement. An engineer must understand the complete request-response architecture.
+
